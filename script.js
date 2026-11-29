@@ -100,7 +100,17 @@ videos.unshift({
   section: true,
 });
 
-/* ---- Seção "Estratégia Média Móvel 20" (vídeo fora da grade principal) ---- */
+/* ---- Seção "Estratégia Média Móvel 20" (vídeos fora da grade principal) ---- */
+videos.unshift({
+  id: videos.length,
+  src: "Media Movel 2.mp4",
+  title: "Estratégia Média Móvel 20 — parte 2",
+  category: "Média Móvel 20",
+  date: "28/11/2026",
+  time: "",
+  media20: true,
+});
+
 videos.unshift({
   id: videos.length,
   src: "24_11Media20.mp4",
