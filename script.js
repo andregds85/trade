@@ -66,6 +66,17 @@ videos.unshift({
   abertura: true, // também aparece na seção "Abertura de mercado"
 });
 
+/* ---- Vídeo Cicada (ferramenta) — arquivo local da pasta do projeto ---- */
+videos.unshift({
+  id: videos.length,
+  src: "cicada.mp4",
+  title: "Cicada — tradutor simultâneo para chamadas (grátis e open source)",
+  category: "Cicada",
+  date: "12/12/2026",
+  time: "",
+  cicada: true,
+});
+
 videos.unshift({
   id: videos.length,
   youtube: "axDjDN6sYq4",
@@ -100,12 +111,12 @@ videos.unshift({
   section: true,
 });
 
-/* ---- Seção "Estratégia Média Móvel 20" (vídeos fora da grade principal) ---- */
+/* ---- Seção "Estratégia com Média Móvel" (vídeos fora da grade principal) ---- */
 videos.unshift({
   id: videos.length,
   src: "Media Movel 2.mp4",
-  title: "Estratégia Média Móvel 20 — parte 2",
-  category: "Média Móvel 20",
+  title: "Estratégia com Média Móvel — parte 2",
+  category: "Média Móvel",
   date: "28/11/2026",
   time: "",
   media20: true,
@@ -114,11 +125,42 @@ videos.unshift({
 videos.unshift({
   id: videos.length,
   src: "24_11Media20.mp4",
-  title: "Estratégia Média Móvel 20 — regra de entrada, stop e saída",
-  category: "Média Móvel 20",
+  title: "Estratégia com Média Móvel — regra de entrada, stop e saída",
+  category: "Média Móvel",
   date: "24/11/2026",
   time: "",
   media20: true,
+});
+
+videos.unshift({
+  id: videos.length,
+  src: "media2.mp4",
+  title: "Estratégia com Média Móvel — Tay (parte 2)",
+  category: "Média Móvel",
+  date: "21/11/2021",
+  time: "",
+  media20: true,
+});
+
+videos.unshift({
+  id: videos.length,
+  src: "media1.mp4",
+  title: "Estratégia com Média Móvel — Tay (parte 1)",
+  category: "Média Móvel",
+  date: "25/11/2021",
+  time: "",
+  media20: true,
+});
+
+/* ---- Seção "4 referências do mini índice" (vídeo fora da grade principal) ---- */
+videos.unshift({
+  id: videos.length,
+  src: "win2.mp4",
+  title: "4 referências de mercado que todo trader de mini índice precisa acompanhar",
+  category: "WIN · referências",
+  date: "29/11/2026",
+  time: "",
+  refs: true,
 });
 
 /* ---- Seção "O que faz o WIN ou o WDO subir ou descer na abertura" ---- */
@@ -187,7 +229,7 @@ function renderGrid() {
   const term = searchInput.value.trim().toLowerCase();
 
   visible = videos.filter((v) => {
-    if (v.section || v.abertura || v.artificial || v.media20 || v.winWdo) return false; // fica só na sua seção
+    if (v.section || v.abertura || v.artificial || v.media20 || v.winWdo || v.refs) return false; // fica só na sua seção
     const okCat = activeFilter === "Todos" || v.category === activeFilter;
     const okTerm =
       !term ||
@@ -279,7 +321,7 @@ function renderArtificial() {
   if (emptyEl) emptyEl.hidden = list.length > 0;
 }
 
-/* ---- Seção "Estratégia Média Móvel 20" ---- */
+/* ---- Seção "Estratégia com Média Móvel" ---- */
 function renderMedia20() {
   const box = document.getElementById("media20Grid");
   if (!box) return;
@@ -298,6 +340,28 @@ function renderWinWdo() {
   box.innerHTML = "";
   list.forEach((v, i) => box.appendChild(createCard(v, i)));
   const emptyEl = document.getElementById("winWdoEmpty");
+  if (emptyEl) emptyEl.hidden = list.length > 0;
+}
+
+/* ---- Seção "Cicada (ferramenta)" ---- */
+function renderCicada() {
+  const box = document.getElementById("cicadaGrid");
+  if (!box) return;
+  const list = videos.filter((v) => v.cicada);
+  box.innerHTML = "";
+  list.forEach((v, i) => box.appendChild(createCard(v, i)));
+  const emptyEl = document.getElementById("cicadaEmpty");
+  if (emptyEl) emptyEl.hidden = list.length > 0;
+}
+
+/* ---- Seção "4 referências do mini índice" ---- */
+function renderRefs() {
+  const box = document.getElementById("refsGrid");
+  if (!box) return;
+  const list = videos.filter((v) => v.refs);
+  box.innerHTML = "";
+  list.forEach((v, i) => box.appendChild(createCard(v, i)));
+  const emptyEl = document.getElementById("refsEmpty");
   if (emptyEl) emptyEl.hidden = list.length > 0;
 }
 
@@ -546,9 +610,10 @@ indSearch.addEventListener("input", renderIndicators);
 
 /* Destaque do item do menu conforme a seção visível */
 function initNavSpy() {
-  const links = [...document.querySelectorAll(".nav-link")].filter((a) =>
-    a.getAttribute("href").startsWith("#")
-  );
+  const links = [...document.querySelectorAll(".nav-link")].filter((a) => {
+    const href = a.getAttribute("href");
+    return href && href.startsWith("#");
+  });
   const map = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
   const obs = new IntersectionObserver(
     (entries) => {
@@ -561,7 +626,7 @@ function initNavSpy() {
     },
     { rootMargin: "-45% 0px -50% 0px" }
   );
-  ["videos", "indicadores", "mesa", "acoes", "win-wdo"].forEach((id) => {
+  ["videos", "indicadores", "mesa", "acoes", "win-wdo", "cicada"].forEach((id) => {
     const sec = document.getElementById(id);
     if (sec) obs.observe(sec);
   });
@@ -1151,6 +1216,8 @@ renderGrid();
 renderAbertura();
 renderMedia20();
 renderWinWdo();
+renderRefs();
+renderCicada();
 renderArtificial();
 renderIndFilters();
 renderIndicators();
