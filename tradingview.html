@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TradingView + OpenCode Analyzer</title>
+  <style>
+    html, body {
+      margin: 0; height: 100%; background: #0c0c0c; color: #eee;
+      font-family: Arial, sans-serif;
+    }
+    .topbar {
+      display: flex; gap: 10px; align-items: center; padding: 10px;
+      background: #151515; flex-wrap: wrap;
+    }
+    .topbar label { font-size: 13px; color: #bbb; }
+    select, input, button {
+      padding: 6px 8px; border-radius: 6px; border: 1px solid #333;
+      background: #222; color: #eee; font-family: inherit;
+    }
+    input:focus, select:focus { outline: 1px solid #2962ff; border-color: #2962ff; }
+    button { background: #2962ff; border: none; cursor: pointer; font-weight: bold; }
+    button:hover:not(:disabled) { background: #1e4fd8; }
+    button:disabled { opacity: .5; cursor: default; }
+    button.ghost { background: #2a2a2a; color: #ddd; border: 1px solid #3a3a3a; }
+    button.ghost:hover:not(:disabled) { background: #333; }
+    #passState { font-size: 11px; color: #6f6; }
+    .conn {
+      font-size: 11px; padding: 3px 9px; border-radius: 10px;
+      background: #222; color: #888; white-space: nowrap;
+    }
+    .conn.on { background: #14351f; color: #51e08a; }
+    .conn.off { background: #3a1a1a; color: #ff8080; }
+
+    #result {
+      padding: 12px; white-space: pre-wrap; font-size: 13px; line-height: 1.5;
+      height: 30%; overflow: auto; background: #101010; border-top: 1px solid #222;
+      font-family: Consolas, "Courier New", monospace;
+    }
+    #result .err { color: #ff6b6b; }
+    #result .ok { color: #51e08a; }
+    #result .dim { color: #888; }
+
+    .chart { height: calc(70% - 52px); width: 100%; }
+    .tradingview-widget-container { height: 100%; width: 100%; }
+    .tradingview-widget-container__widget { height: calc(100% - 32px); width: 100%; }
+    .tv-footer { color: #888; font: 12px Arial; text-align: center; padding: 8px; }
+    .note { font-size: 11px; color: #888; }
+
+    #protocolo {
+      padding: 10px 14px; background: #4a2b00; color: #ffd08a;
+      border-bottom: 1px solid #7a4a00; font-size: 13px; line-height: 1.55;
+    }
+    #protocolo[hidden] { display: none; }
+    #protocolo code {
+      background: #1a1a1a; padding: 2px 6px; border-radius: 4px;
+      color: #ffd08a; font-family: Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div id="protocolo" hidden></div>
+
+  <div class="topbar">
+    <label>Ativo: <input id="symbol" value="WIN1!" size="12"></label>
+    <label>Timeframe:
+      <select id="tf">
+        <option value="1">1m</option>
+        <option value="5">5m</option>
+        <option value="15">15m</option>
+        <option value="30" selected>30m</option>
+        <option value="60">1h</option>
+        <option value="240">4h</option>
+        <option value="1D">1D</option>
+      </select>
+    </label>
+    <label>Servidor OpenCode:
+      <input id="server" value="http://127.0.0.1:28894" size="26">
+    </label>
+    <span id="connState" class="conn">verificando…</span>
+    <label>Senha:
+      <input id="password" type="password" size="16" autocomplete="off" placeholder="service.json">
+    </label>
+    <span id="passState"></span>
+    <button id="btn" onclick="analisar()">Analisar</button>
+    <button id="btnClear" class="ghost" onclick="limparSenha()">Limpar senha</button>
+    <span class="note">O servidor não "vê" o gráfico; ele gera uma análise SMC com base no ativo/timeframe.</span>
+  </div>
+
+  <div class="chart">
+    <div class="tradingview-widget-container" id="tvContainer">
+      <div class="tradingview-widget-container__widget" id="tvwidget"></div>
+      <div class="tv-footer">
+        <a href="https://www.tradingview.com/" rel="noopener" target="_blank">Track all markets on TradingView</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="result">Clique em "Analisar" para gerar a leitura via OpenCode.</div>
+
+  <!-- Configuração local (senha do serviço). Não versionado — veja .gitignore -->
+  <script src="oc-config.js"></script>
+
+  <script>
+    /* ============================================================
+       Configuração do servidor OpenCode
+       ------------------------------------------------------------
+       - Servidor local padrão: http://127.0.0.1:28894
+       - Autenticação: Basic auth  (usuário "opencode" + senha)
+       - A senha fica no arquivo ~/.config/opencode/service.json
+         (campo "password"). Ela NÃO é gravada neste arquivo:
+         fica apenas no localStorage do seu navegador.
+       - A API v2 usa os caminhos /api/session...
+       - Abra esta página por http://localhost:<porta>/ (não file://),
+         senão o navegador bloqueia a chamada por CORS.
+       ============================================================ */
+
+    const CFG = {
+      user: "opencode",
+      createSessionPath: "/api/session",
+      promptPath: (id) => "/api/session/" + id + "/prompt",
+      messagesPath: (id) => "/api/session/" + id + "/message?limit=200&order=desc",
+      deleteSessionPath: (id) => "/api/session/" + id,
+      pollMs: 1500,
+      maxWaitMs: 240000
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const out = () => $("result");
+
+    /* Configuração local (arquivo oc-config.js, fora do Git).
+       Se ele não existir, a página continua funcionando com os campos. */
+    const CONFIG = window.OPENCODE_CONFIG || {};
+
+    /* ---------- senha (oc-config.js → localStorage) ---------- */
+    const PASS_KEY = "opencode_service_password";
+
+    function carregarSenha() {
+      const salva = localStorage.getItem(PASS_KEY) || "";
+      const doArquivo = (CONFIG.password || "").trim();
+      const p = salva || doArquivo;
+
+      $("password").value = p;
+
+      if (salva) {
+        $("passState").textContent = "senha salva ✓";
+      } else if (doArquivo) {
+        $("passState").textContent = "senha carregada ✓";
+        localStorage.setItem(PASS_KEY, doArquivo);
+      } else {
+        $("passState").textContent = "";
+      }
+    }
+
+    function salvarSenha() {
+      const p = $("password").value.trim();
+      if (p) {
+        localStorage.setItem(PASS_KEY, p);
+        $("passState").textContent = "senha salva ✓";
+      } else {
+        localStorage.removeItem(PASS_KEY);
+        $("passState").textContent = "";
+      }
+    }
+
+    function limparSenha() {
+      localStorage.removeItem(PASS_KEY);
+      $("password").value = "";
+      $("passState").textContent = "";
+    }
+
+    function authHeader() {
+      const p = $("password").value.trim();
+      return { Authorization: "Basic " + btoa(CFG.user + ":" + p) };
+    }
+
+    function baseUrl() {
+      return $("server").value.trim().replace(/\/+$/, "");
+    }
+
+    /* ---------- detecção automática do servidor ---------- */
+    const HIST_KEY = "opencode_servers";
+
+    function historico() {
+      try {
+        const h = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
+        return Array.isArray(h) ? h : [];
+      } catch (_) { return []; }
+    }
+
+    function lembrar(url) {
+      const h = historico().filter((u) => u !== url);
+      h.unshift(url);
+      try { localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(0, 10))); } catch (_) {}
+    }
+
+    function marcarConexao(estado, texto) {
+      const el = $("connState");
+      if (!el) return;
+      el.className = "conn" + (estado ? " " + estado : "");
+      el.textContent = texto;
+    }
+
+    async function ping(url) {
+      if (!url) return false;
+      try {
+        const r = await fetch(url + "/api/info", {
+          headers: authHeader(),
+          signal: AbortSignal.timeout(2500)
+        });
+        return r.ok;
+      } catch (_) { return false; }
+    }
+
+    /* Testa o endereço atual e, se não responder, os candidatos conhecidos.
+       A descoberta exata de uma porta nova é feita pelo oc-detect.js
+       (executado pelo abrir-tradingview.bat). */
+    async function detectarServidor() {
+      const candidatos = [];
+      const add = (u) => {
+        const limpo = String(u || "").trim().replace(/\/+$/, "");
+        if (limpo && !candidatos.includes(limpo)) candidatos.push(limpo);
+      };
+
+      add($("server").value);
+      add(CONFIG.server);
+      historico().forEach(add);
+      add("http://127.0.0.1:4096");
+      add("http://127.0.0.1:28894");
+
+      marcarConexao("", "verificando…");
+
+      for (const url of candidatos) {
+        if (await ping(url)) {
+          if (url !== baseUrl()) $("server").value = url;
+          try { localStorage.setItem("opencode_server", url); } catch (_) {}
+          lembrar(url);
+          marcarConexao("on", "servidor online");
+          return url;
+        }
+      }
+
+      marcarConexao("off", "servidor offline");
+      return null;
+    }
+
+    /* ---------- gráfico TradingView ---------- */
+    function carregarGrafico(symbol, interval) {
+      const host = $("tvwidget");
+      host.innerHTML = "";
+      const s = document.createElement("script");
+      s.type = "text/javascript";
+      s.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+      s.async = true;
+      s.innerHTML = JSON.stringify({
+        autosize: true,
+        symbol: symbol,
+        interval: interval,
+        timezone: "America/Sao_Paulo",
+        theme: "dark",
+        style: "1",
+        locale: "br",
+        hide_side_toolbar: false,
+        allow_symbol_change: true,
+        support_host: "https://www.tradingview.com"
+      });
+      host.appendChild(s);
+    }
+
+    /* ---------- utilidades ---------- */
+    function escrever(texto, classe) {
+      out().innerHTML = "";
+      const span = document.createElement("span");
+      if (classe) span.className = classe;
+      span.textContent = texto;
+      out().appendChild(span);
+    }
+
+    function dormir(ms) {
+      return new Promise((r) => setTimeout(r, ms));
+    }
+
+    function textoDeMensagem(msg) {
+      if (!msg || !Array.isArray(msg.content)) return "";
+      return msg.content
+        .filter((c) => c && c.type === "text" && c.text)
+        .map((c) => c.text)
+        .join("\n")
+        .trim();
+    }
+
+    function contarFerramentas(msg) {
+      if (!msg || !Array.isArray(msg.content)) return 0;
+      return msg.content.filter((c) => c && c.type === "tool").length;
+    }
+
+    /* ---------- fluxo principal ---------- */
+    async function analisar() {
+      const btn = $("btn");
+      let server = baseUrl();
+      const symbol = $("symbol").value.trim() || "WIN1!";
+      const tf = $("tf").value;
+
+      if (!/^https?:\/\//.test(server)) {
+        escrever("Endereço do servidor inválido. Use algo como http://127.0.0.1:28894", "err");
+        return;
+      }
+      if (!$("password").value.trim()) {
+        escrever("Informe a senha do OpenCode.\n\nEla está no arquivo:\n  C:\\Users\\DELL\\.config\\opencode\\service.json\ncampo \"password\".", "err");
+        return;
+      }
+
+      salvarSenha();
+      btn.disabled = true;
+      carregarGrafico(symbol, tf);
+
+      /* confere a conexão antes de começar (e tenta achar outra porta) */
+      if (!(await ping(server))) {
+        escrever("Servidor não respondeu em " + server + ".\nProcurando outro endereço…", "dim");
+        const achado = await detectarServidor();
+        if (!achado) {
+          escrever(
+            "Não encontrei o servidor do OpenCode.\n\n" +
+            "O que fazer:\n" +
+            "1) Abra o OpenCode Desktop.\n" +
+            "2) Rode o atalho abrir-tradingview.bat — ele descobre a porta\n" +
+            "   sozinho e atualiza o arquivo oc-config.js.\n\n" +
+            "Se você já sabe a porta, digite-a no campo \"Servidor OpenCode\".",
+            "err"
+          );
+          btn.disabled = false;
+          return;
+        }
+        server = achado;
+      }
+
+      const prompt =
+        "Analise o ativo " + symbol + " no timeframe " + tf + " usando Smart Money Concepts (SMC). " +
+        "Identifique: (1) estrutura de mercado com BOS/CHoCH; (2) order blocks relevantes; " +
+        "(3) Fair Value Gaps; (4) zonas de liquidez (buy/side e sell/side); " +
+        "(5) possíveis zonas de entrada para compra ou venda e o racional. " +
+        "Seja objetivo e estruturado. Não execute ferramentas: apenas responda em texto. " +
+        "Sinalize que não há dados de preço em tempo real.";
+
+      try {
+        /* 1) cria a sessão */
+        escrever("Conectando ao OpenCode…", "dim");
+
+        const rSess = await fetch(server + CFG.createSessionPath, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeader() },
+          body: JSON.stringify({
+            title: "analise-" + symbol
+          })
+        });
+
+        if (rSess.status === 401) {
+          throw new Error("401 — senha recusada. Confira o campo \"password\" em service.json.");
+        }
+        if (!rSess.ok) {
+          throw new Error("Falha ao criar sessão (HTTP " + rSess.status + "): " + (await rSess.text()).slice(0, 300));
+        }
+
+        const sessJson = await rSess.json();
+        const sess = sessJson.data || sessJson;
+        const sessionID = sess.id;
+        if (!sessionID) throw new Error("Resposta sem id de sessão: " + JSON.stringify(sessJson).slice(0, 300));
+
+        lembrar(server);
+        marcarConexao("on", "servidor online");
+
+        /* 2) envia o prompt */
+        escrever("Sessão criada (" + sessionID + ").\nEnviando o pedido de análise…", "dim");
+
+        const rPrompt = await fetch(server + CFG.promptPath(sessionID), {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeader() },
+          body: JSON.stringify({ text: prompt })
+        });
+
+        if (!rPrompt.ok) {
+          throw new Error("Falha ao enviar o prompt (HTTP " + rPrompt.status + "): " + (await rPrompt.text()).slice(0, 300));
+        }
+
+        /* marca o instante do nosso pedido (a resposta traz o item criado) */
+        let userTime = 0;
+        try {
+          const pj = await rPrompt.json();
+          const item = pj.data || pj;
+          if (item && item.time && item.time.created) userTime = item.time.created;
+        } catch (_) { /* segue sem o timestamp; será descoberto no polling */ }
+
+        /* 3) acompanha as mensagens até o agente ficar idle */
+        const inicio = Date.now();
+        let ultimoTexto = "";
+        let ferramentas = 0;
+        let finalizado = false;
+        let resultado = null;
+
+        while (Date.now() - inicio < CFG.maxWaitMs) {
+          await dormir(CFG.pollMs);
+
+          let data = [];
+          try {
+            const rMsg = await fetch(server + CFG.messagesPath(sessionID), { headers: authHeader() });
+            if (rMsg.ok) {
+              const j = await rMsg.json();
+              data = Array.isArray(j.data) ? j.data : [];
+            }
+          } catch (_) { /* ignora falha pontual de polling */ }
+
+          if (data.length) {
+            /* a API devolve do mais novo para o mais antigo: ordena por tempo */
+            data.sort((a, b) => (a.time.created || 0) - (b.time.created || 0));
+
+            if (!userTime) {
+              const usuarios = data.filter((m) => m.type === "user");
+              if (usuarios.length) userTime = usuarios[usuarios.length - 1].time.created;
+            }
+
+            const depois = userTime ? data.filter((m) => m.time.created >= userTime) : [];
+            const assistentes = depois.filter((m) => m.type === "assistant");
+
+            const partes = assistentes.map(textoDeMensagem).filter(Boolean);
+            /* a resposta final costuma vir na última mensagem com texto */
+            if (partes.length) ultimoTexto = partes[partes.length - 1];
+            ferramentas = assistentes.reduce((n, m) => n + contarFerramentas(m), 0);
+
+            if (userTime) {
+              const idles = depois.filter((m) => m.type === "idle");
+              if (idles.length) {
+                finalizado = true;
+                resultado = idles[idles.length - 1].outcome || "succeeded";
+                break;
+              }
+            }
+          }
+
+          const seg = Math.round((Date.now() - inicio) / 1000);
+          escrever(
+            "Analisando… " + seg + "s" +
+            (ferramentas ? "  ·  " + ferramentas + " ferramenta(s)" : "") +
+            (ultimoTexto ? "\n\n" + ultimoTexto.slice(-400) : ""),
+            "dim"
+          );
+        }
+
+        /* 4) mostra o resultado */
+        if (!finalizado) {
+          escrever("Tempo esgotado (4 min). A sessão continua rodando no OpenCode.\n\n" +
+            "Sessão: " + sessionID + "\n\n" + ultimoTexto, "err");
+          return;
+        }
+
+        if (resultado === "failed") {
+          escrever("A análise falhou no servidor.\n\nSessão: " + sessionID + "\n\n" + ultimoTexto, "err");
+          return;
+        }
+
+        if (!ultimoTexto) {
+          escrever("A sessão terminou sem texto de resposta.\n\nSessão: " + sessionID, "err");
+          return;
+        }
+
+        escrever(ultimoTexto, "ok");
+      } catch (e) {
+        const msg = String(e && e.message ? e.message : e);
+        const dica = /Failed to fetch|NetworkError|load failed/i.test(msg)
+          ? "\n\nPossíveis causas:\n" +
+            "1) Servidor do OpenCode desligado — abra o OpenCode Desktop.\n" +
+            "2) Página aberta via file:// — o navegador bloqueia por CORS.\n" +
+            "   Abra por http://localhost:<porta>/tradingview.html\n" +
+            "3) Endereço/porta errados no campo \"Servidor OpenCode\"."
+          : "";
+        escrever("Erro: " + msg + dica, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* ---------- inicialização ---------- */
+    if (location.protocol === "file:") {
+      const aviso = $("protocolo");
+      aviso.hidden = false;
+      aviso.innerHTML =
+        "Atenção: esta página está aberta como <code>file://</code>, e nesse modo o navegador " +
+        "bloqueia a chamada ao OpenCode (erro de CORS).<br>Use o atalho <b>abrir-tradingview.bat</b> " +
+        "ou rode <code>python -m http.server 8000</code> nesta pasta e acesse " +
+        "<code>http://localhost:8000/tradingview.html</code>.";
+    }
+
+    carregarSenha();
+    $("password").addEventListener("change", salvarSenha);
+
+    /* servidor: localStorage → oc-config.js → valor padrão do HTML */
+    const serverSalvo = localStorage.getItem("opencode_server") || (CONFIG.server || "").trim();
+    if (serverSalvo) $("server").value = serverSalvo;
+    $("server").addEventListener("change", function () {
+      localStorage.setItem("opencode_server", this.value.trim());
+    });
+
+    carregarGrafico($("symbol").value.trim() || "WIN1!", $("tf").value);
+
+    /* verifica o servidor ao abrir e, se necessário, procura outro endereço */
+    detectarServidor();
+  </script>
+</body>
+</html>
