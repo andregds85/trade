@@ -289,7 +289,8 @@ img, video { max-width: 100%; }
   background: rgba(6,9,15,.78); border: 1px solid var(--line); backdrop-filter: blur(6px);
 }
 .badge-cat.c-Analises { color: var(--gold); border-color: rgba(255,206,77,.4); }
-.badge-cat.c-Estrategias { color: var(--blue); border-color: rgba(77,155,255,.4); }
+.badge-cat.c-Estrategias,
+.badge-cat.c-Motivacional { color: var(--blue); border-color: rgba(77,155,255,.4); }
 .badge-cat.c-Resultados { color: var(--green); border-color: rgba(0,229,138,.4); }
 .badge-cat.c-Sinais { color: var(--red); border-color: rgba(255,77,109,.4); }
 .badge-cat.c-Abertura-de-mercado { color: var(--gold); border-color: rgba(255,206,77,.4); }

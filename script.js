@@ -376,6 +376,17 @@ function renderRefs() {
   if (emptyEl) emptyEl.hidden = list.length > 0;
 }
 
+/* ---- Seção "Profit" ---- */
+function renderProfit() {
+  const box = document.getElementById("profitGrid");
+  if (!box) return;
+  const list = videos.filter((v) => v.profit);
+  box.innerHTML = "";
+  list.forEach((v, i) => box.appendChild(createCard(v, i)));
+  const emptyEl = document.getElementById("profitEmpty");
+  if (emptyEl) emptyEl.hidden = list.length > 0;
+}
+
 /* ---- Filtros ---- */
 function renderFilters() {
   const cats = ["Todos", ...CATEGORIES];
@@ -646,7 +657,7 @@ function initNavSpy() {
 /* =========================================================
    ESTRATÉGIAS — vídeo em destaque (player embutido)
    ========================================================= */
-const FEATURE_YT = "h9GUwGJ5UYo";
+const FEATURE_YT = "VGD-mI1nTKw";
 
 function playFeature() {
   const media = document.getElementById("featureMedia");
@@ -1229,6 +1240,7 @@ renderMedia20();
 renderWinWdo();
 renderRefs();
 renderCicada();
+renderProfit();
 renderArtificial();
 renderIndFilters();
 renderIndicators();
