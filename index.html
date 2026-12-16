@@ -21,7 +21,8 @@
       </a>
 
       <nav class="nav">
-        <a href="#videos" class="nav-link active">Vídeos</a>
+        <a href="#operar" class="nav-link active">Operar</a>
+        <a href="#videos" class="nav-link">Vídeos</a>
         <a href="#indicadores" class="nav-link">Indicadores</a>
         <a href="#mesa" class="nav-link">Mesa</a>
         <a href="#acoes" class="nav-link">Ações</a>
@@ -65,39 +66,123 @@
     </div>
   </header>
 
-  <!-- ===== HERO ===== -->
-  <section class="hero">
-    <div class="hero-glow"></div>
-    <div class="hero-inner">
-      <div class="hero-text">
-        <span class="badge">● AO VIVO · MERCADO 24/7</span>
-        <h1>Todas as operações<br /><span class="grad">gravadas em um só lugar.</span></h1>
-        <p class="lead">
-          Assista direto no site, sem sair da página. Análises, entradas, saídas e
-          resultados — tudo organizado na grade abaixo.
-        </p>
-        <div class="hero-actions">
-          <a href="#videos" class="btn btn-primary">▶ Ver biblioteca</a>
-          <a href="#stats" class="btn btn-ghost">Ver resultados</a>
-        </div>
-        <ul class="hero-stats" id="stats">
-          <li><strong id="statVideos">0</strong><span>vídeos</span></li>
-          <li><strong id="statWin">0%</strong><span>win rate</span></li>
-          <li><strong id="statHours">0h</strong><span>de conteúdo</span></li>
-        </ul>
+  <!-- ===== OPERAR ===== -->
+  <section class="section" id="operar">
+    <div class="section-head">
+      <div>
+        <h2 class="title">Operar</h2>
+        <p class="sub-title">Contratos futuros da B3 para acompanhar de perto — gráfico ao vivo e ficha do ativo.</p>
       </div>
+      <div class="tools">
+        <span class="count-line" style="margin: 0"><b>3</b> ativos</span>
+      </div>
+    </div>
 
-      <div class="hero-chart" aria-hidden="true">
-        <div class="chart-head">
-          <span class="pair">WINFUT</span>
-          <span class="price up">+2,48%</span>
+    <div class="operar-grid">
+      <article class="operar-card">
+        <div class="operar-head">
+          <div class="operar-id">
+            <span class="operar-ticker">WSPZ26</span>
+            <h3>Mini S&amp;P 500 — dezembro/2026</h3>
+          </div>
+          <span class="operar-badge">Futuro B3</span>
         </div>
-        <div class="candles" id="candles"></div>
-        <div class="chart-foot">
-          <span class="up">▲ 138.420</span>
-          <span class="down">▼ 136.905</span>
+
+        <div class="operar-chart" data-tv-symbol="BMFBOVESPA:WSPZ2026" data-tv-title="WSPZ26 · Mini S&amp;P 500"></div>
+
+        <div class="operar-body">
+          <p class="operar-desc">
+            Contrato futuro de <strong>Mini S&amp;P 500</strong> negociado na B3. Acompanha o
+            S&amp;P 500, o índice das 500 maiores empresas dos EUA, com vencimento em
+            <strong>dezembro de 2026</strong>: <b>WSP</b> = Mini S&amp;P 500, <b>Z</b> = dezembro,
+            <b>26</b> = 2026.
+          </p>
+          <div class="operar-facts">
+            <div><span>Ativo</span><b>Mini S&amp;P 500 futuro</b></div>
+            <div><span>Vencimento</span><b>Dezembro/2026</b></div>
+            <div><span>Código TradingView</span><b>BMFBOVESPA:WSPZ2026</b></div>
+          </div>
+          <div class="operar-actions">
+            <a
+              class="btn btn-primary"
+              href="https://br.tradingview.com/symbols/BMFBOVESPA-WSPZ2026/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Abrir gráfico completo ↗</a
+            >
+          </div>
         </div>
-      </div>
+      </article>
+
+      <article class="operar-card">
+        <div class="operar-head">
+          <div class="operar-id">
+            <span class="operar-ticker">DI1F29</span>
+            <h3>DI Futuro — janeiro/2029</h3>
+          </div>
+          <span class="operar-badge">Futuro B3</span>
+        </div>
+
+        <div class="operar-chart" data-tv-symbol="BMFBOVESPA:DI1F2029" data-tv-title="DI1F29 · DI Futuro"></div>
+
+        <div class="operar-body">
+          <p class="operar-desc">
+            Contrato futuro de <strong>taxa de juros</strong> (DI de um dia) negociado na B3, com
+            vencimento em <strong>janeiro de 2029</strong>. É cotado em taxa percentual ao ano e
+            serve para acompanhar (ou proteger) a expectativa de juros da economia brasileira:
+            <b>DI1</b> = DI futuro, <b>F</b> = janeiro, <b>29</b> = 2029.
+          </p>
+          <div class="operar-facts">
+            <div><span>Ativo</span><b>DI1 — juro futuro</b></div>
+            <div><span>Vencimento</span><b>Janeiro/2029</b></div>
+            <div><span>Código TradingView</span><b>BMFBOVESPA:DI1F2029</b></div>
+          </div>
+          <div class="operar-actions">
+            <a
+              class="btn btn-primary"
+              href="https://br.tradingview.com/symbols/BMFBOVESPA-DI1F2029/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Abrir gráfico completo ↗</a
+            >
+          </div>
+        </div>
+      </article>
+
+      <article class="operar-card">
+        <div class="operar-head">
+          <div class="operar-id">
+            <span class="operar-ticker">BITZ26</span>
+            <h3>Bitcoin Futuro — dezembro/2026</h3>
+          </div>
+          <span class="operar-badge">Futuro B3</span>
+        </div>
+
+        <div class="operar-chart" data-tv-symbol="BMFBOVESPA:BITZ2026" data-tv-title="BITZ26 · Bitcoin Futuro"></div>
+
+        <div class="operar-body">
+          <p class="operar-desc">
+            Contrato futuro de <strong>Bitcoin</strong> negociado na B3, com vencimento em
+            <strong>dezembro de 2026</strong> (liquidação em 23/12/2026). Permite acompanhar o
+            preço do BTC no mercado brasileiro de derivativos: <b>BIT</b> = Bitcoin futuro,
+            <b>Z</b> = dezembro, <b>26</b> = 2026.
+          </p>
+          <div class="operar-facts">
+            <div><span>Ativo</span><b>Bitcoin futuro</b></div>
+            <div><span>Vencimento</span><b>Dezembro/2026</b></div>
+            <div><span>Código TradingView</span><b>BMFBOVESPA:BITZ2026</b></div>
+          </div>
+          <div class="operar-actions">
+            <a
+              class="btn btn-primary"
+              href="https://br.tradingview.com/symbols/BMFBOVESPA-BITZ2026/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Abrir gráfico completo ↗</a
+            >
+          </div>
+        </div>
+      </article>
     </div>
   </section>
 

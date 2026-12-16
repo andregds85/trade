@@ -648,9 +648,44 @@ function initNavSpy() {
     },
     { rootMargin: "-45% 0px -50% 0px" }
   );
-  ["videos", "indicadores", "mesa", "acoes", "win-wdo", "cicada"].forEach((id) => {
+  ["operar", "videos", "indicadores", "mesa", "acoes", "win-wdo", "cicada"].forEach((id) => {
     const sec = document.getElementById(id);
     if (sec) obs.observe(sec);
+  });
+}
+
+/* =========================================================
+   OPERAR — gráficos TradingView dos futuros
+   ========================================================= */
+function initOperarWidgets() {
+  document.querySelectorAll(".operar-chart[data-tv-symbol]").forEach((box) => {
+    box.classList.add("tradingview-widget-container");
+    const inner = document.createElement("div");
+    inner.className = "tradingview-widget-container__widget";
+    box.appendChild(inner);
+
+    const script = document.createElement("script");
+    script.type = "text/javascript";
+    script.async = true;
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+    script.textContent = JSON.stringify({
+      autosize: true,
+      symbol: box.dataset.tvSymbol,
+      interval: "D",
+      timezone: "America/Sao_Paulo",
+      theme: "dark",
+      style: "1",
+      locale: "br",
+      backgroundColor: "rgba(6, 9, 15, 1)",
+      gridColor: "rgba(255, 255, 255, 0.06)",
+      hide_top_toolbar: false,
+      hide_legend: false,
+      allow_symbol_change: false,
+      save_image: false,
+      calendar: false,
+      support_host: "https://www.tradingview.com",
+    });
+    box.appendChild(script);
   });
 }
 
@@ -1248,6 +1283,7 @@ renderAcaoFilters();
 renderLetterBar();
 renderAcoes();
 initNavSpy();
+initOperarWidgets();
 initFeature();
 buildCandles();
 buildTicker();
