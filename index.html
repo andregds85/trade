@@ -23,6 +23,7 @@
       <nav class="nav">
         <a href="#operar" class="nav-link active">Operar</a>
         <a href="#videos" class="nav-link">Vídeos</a>
+        <a href="#estrategia" class="nav-link">Estratégia</a>
         <a href="#indicadores" class="nav-link">Indicadores</a>
         <a href="#mesa" class="nav-link">Mesa</a>
         <a href="#acoes" class="nav-link">Ações</a>
@@ -264,6 +265,163 @@
 
     <div class="video-grid" id="media20Grid"></div>
     <p class="empty" id="media20Empty" hidden>Nenhum vídeo nessa seção ainda.</p>
+  </section>
+
+  <!-- ===== ESTRATÉGIA — ROMPIMENTO DE ABERTURA E MÁXIMA DO DIA ===== -->
+  <section class="section" id="estrategia">
+    <div class="section-head">
+      <div>
+        <h2 class="title">Estratégia</h2>
+        <p class="sub-title">
+          Rompimento de abertura e máxima do dia: quando comprar e quando vender — com nível, stop e alvo definidos antes do pregão.
+        </p>
+      </div>
+      <div class="tools">
+        <span class="count-line" style="margin: 0"><b>4</b> setups · <b>2</b> lados</span>
+      </div>
+    </div>
+
+    <p class="driver-intro">
+      Rompimento é o preço superando um nível que vinha sendo respeitado — e
+      <strong>ficando lá</strong>. O nível é visível para todo o mercado, e as ordens stop
+      acumuladas alimentam o movimento quando ele cede. Rompimento válido tem
+      <strong>fechamento fora do nível</strong>, não só pavio: pavio que fura e volta é
+      liquidez sendo capturada, não continuação.
+    </p>
+
+    <div class="contract-strip">
+      <div><span>Acima = compra</span><b>Máxima do dia</b></div>
+      <div><span>Divisor de águas</span><b>Abertura</b></div>
+      <div><span>Abaixo = venda</span><b>Mínima do dia</b></div>
+    </div>
+
+    <h3 class="opening-sub">Os 4 setups de rompimento</h3>
+
+    <div class="driver-grid">
+      <article class="driver-card up">
+        <div class="driver-head">
+          <span class="driver-ico">📈</span>
+          <div class="driver-title">
+            <span class="driver-tag">Setup 1 · Compra</span>
+            <h3>Range de abertura (ORB)</h3>
+          </div>
+          <span class="driver-arrow up">▲</span>
+        </div>
+        <ul class="driver-list">
+          <li><b>Marcação:</b> máxima e mínima dos primeiros 15 minutos (09:00–09:15). Dentro do range, não há trade.</li>
+          <li><b>Gatilho:</b> candle fecha acima da máxima do range, com volume acima da média.</li>
+          <li><b>Entrada:</b> no fechamento do candle ou no retest do nível.</li>
+          <li><b>Stop:</b> abaixo da mínima do candle de rompimento.</li>
+          <li><b>Alvo:</b> 1,5× a 2× o risco; parcial em 1× o risco.</li>
+          <li><b>Descarte:</b> range muito largo (maior que o range médio dos últimos dias) engole o stop — não opere.</li>
+        </ul>
+      </article>
+
+      <article class="driver-card down">
+        <div class="driver-head">
+          <span class="driver-ico">📉</span>
+          <div class="driver-title">
+            <span class="driver-tag">Setup 2 · Venda</span>
+            <h3>Range de abertura (ORB)</h3>
+          </div>
+          <span class="driver-arrow down">▼</span>
+        </div>
+        <ul class="driver-list">
+          <li><b>Marcação:</b> mesma faixa dos primeiros 15 minutos (09:00–09:15).</li>
+          <li><b>Gatilho:</b> candle fecha abaixo da mínima do range, com volume acima da média.</li>
+          <li><b>Entrada:</b> no fechamento do candle ou no retest do nível.</li>
+          <li><b>Stop:</b> acima da máxima do candle de rompimento.</li>
+          <li><b>Alvo:</b> 1,5× a 2× o risco; parcial em 1× o risco.</li>
+          <li><b>Viés:</b> preço abaixo da abertura e do fechamento anterior reforça a queda.</li>
+        </ul>
+      </article>
+
+      <article class="driver-card up">
+        <div class="driver-head">
+          <span class="driver-ico">⬆️</span>
+          <div class="driver-title">
+            <span class="driver-tag">Setup 3 · Compra</span>
+            <h3>Rompimento da máxima do dia (HOD)</h3>
+          </div>
+          <span class="driver-arrow up">▲</span>
+        </div>
+        <ul class="driver-list">
+          <li><b>Nível dinâmico:</b> a máxima do dia é o topo atual — cada novo topo atualiza o nível.</li>
+          <li><b>Gatilho:</b> fechamento acima da máxima anterior, com volume.</li>
+          <li><b>Stop:</b> abaixo do último fundo (não abaixo da máxima rompida).</li>
+          <li><b>Alvo:</b> extensão do range do dia ou o próximo número redondo.</li>
+          <li><b>Cuidado:</b> rompimento no fim do dia (16:30+) costuma ser armadilha de liquidez.</li>
+          <li><b>Sem volume,</b> máxima rompida vira topo duplo esperando o retorno.</li>
+        </ul>
+      </article>
+
+      <article class="driver-card down">
+        <div class="driver-head">
+          <span class="driver-ico">⬇️</span>
+          <div class="driver-title">
+            <span class="driver-tag">Setup 4 · Venda</span>
+            <h3>Rompimento da mínima do dia (LOD)</h3>
+          </div>
+          <span class="driver-arrow down">▼</span>
+        </div>
+        <ul class="driver-list">
+          <li><b>Nível dinâmico:</b> a mínima do dia é o fundo atual — cada novo fundo atualiza o nível.</li>
+          <li><b>Gatilho:</b> fechamento abaixo da mínima anterior, com volume.</li>
+          <li><b>Stop:</b> acima do último topo (não acima da mínima rompida).</li>
+          <li><b>Alvo:</b> extensão do range do dia ou o próximo número redondo.</li>
+          <li><b>Cuidado:</b> rompimento no fim do dia (16:30+) costuma ser armadilha de liquidez.</li>
+          <li><b>Sem volume,</b> mínima rompida vira fundo duplo esperando o retorno.</li>
+        </ul>
+      </article>
+    </div>
+
+    <h3 class="opening-sub">Filtros: quando o rompimento vale a pena</h3>
+    <ol class="opening-steps">
+      <li>
+        <span class="step-time">Volume</span>
+        <span class="step-text"><b>Candle de rompimento acima da média.</b> Sem volume, a quebra é armadilha.</span>
+      </li>
+      <li>
+        <span class="step-time">Horário</span>
+        <span class="step-text"><b>09:15–10:30 e 15:00–17:00.</b> Evite o almoço (11:30–13:30), quando o mercado esfria e o rompimento perde qualidade.</span>
+      </li>
+      <li>
+        <span class="step-time">Notícia</span>
+        <span class="step-text"><b>Payroll e CPI às 8:30 de Nova York (10:30 em Brasília).</b> O dado fura qualquer nível — espere sair antes de operar.</span>
+      </li>
+      <li>
+        <span class="step-time">Correlação</span>
+        <span class="step-text"><b>WIN anda com o S&amp;P 500; WDO anda com o dólar lá fora.</b> Rompimento contra o exterior tem menos fôlego.</span>
+      </li>
+      <li>
+        <span class="step-time">Tendência</span>
+        <span class="step-text"><b>A favor da tendência do dia</b> o rompimento tem mais continuidade do que contra ela.</span>
+      </li>
+    </ol>
+
+    <h3 class="opening-sub">Risco e checklist</h3>
+    <div class="contract-strip">
+      <div><span>Risco por trade</span><b>1% do capital</b></div>
+      <div><span>Perda máxima no dia</span><b>5% do capital</b></div>
+      <div><span>Risco-retorno mínimo</span><b>1 : 1,5</b></div>
+    </div>
+
+    <div class="opening-note">
+      <span class="opening-note-ico">⚠️</span>
+      <p>
+        <b>Antes de clicar, responda:</b> o nível está definido e visível? O candle fechou fora
+        dele, não só fez pavio? O volume está acima da média? O horário está na janela boa?
+        Meu stop cabe em 1% do capital? O alvo dá pelo menos 1,5× o risco? Já tomei 2 stops hoje?
+        <b>Se qualquer resposta for não, o trade não existe.</b> Stop no nível, não no valor que
+        você aceita perder — e depois de 2 stops, o dia acabou.
+      </p>
+    </div>
+
+    <div class="feature-actions">
+      <a class="btn btn-primary" href="apresentacao/Rompimento-Abertura-e-Maxima-do-Dia.pptx" download>⬇ Baixar apresentação (.pptx)</a>
+      <a class="btn btn-ghost" href="#win-wdo">Ver como a abertura se forma</a>
+      <a class="btn btn-ghost" href="apresentacao/apresentacao.html" target="_blank" rel="noopener">Apresentação</a>
+    </div>
   </section>
 
   <!-- ===== INDICADORES ===== -->

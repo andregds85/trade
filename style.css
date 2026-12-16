@@ -99,6 +99,15 @@ img, video { max-width: 100%; }
   opacity: 1; visibility: visible; pointer-events: auto;
   transform: translateX(-50%) translateY(0);
 }
+/* menus abrem alinhados à borda direita do botão para não estourar a tela */
+.nav-dropdown .nav-dd-menu {
+  left: auto; right: 0;
+  transform: translateY(-6px);
+}
+.nav-dropdown:hover .nav-dd-menu,
+.nav-dropdown:focus-within .nav-dd-menu {
+  transform: translateY(0);
+}
 .nav-dd-item {
   padding: 10px 12px; border-radius: 9px;
   font-size: 13.5px; font-weight: 600; color: var(--muted);

@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rompimento de Abertura e Máxima do Dia — Apresentação</title>
+<meta name="description" content="Apresentação: rompimento de abertura e máxima do dia — comprar ou vender, com nível, stop e alvo definidos." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #06090f;
+    --bg-2: #0b111b;
+    --card: #101827;
+    --card-2: #141d2e;
+    --line: rgba(255, 255, 255, .08);
+    --line-2: #1e2a3d;
+    --txt: #e8eef8;
+    --muted: #8a97ad;
+    --dim: #5f6b80;
+    --green: #00e58a;
+    --red: #ff4d6d;
+    --gold: #ffce4d;
+    --blue: #4d9bff;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #03050a;
+    color: var(--txt);
+    font-family: var(--font);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  em { font-style: normal; color: var(--green); }
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--muted); }
+
+  /* ===== palco ===== */
+  .viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+  .deck {
+    width: 1280px; height: 720px; position: relative;
+    transform-origin: center center;
+    background: var(--bg);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, .65);
+  }
+  .slide {
+    position: absolute; inset: 0;
+    background: var(--bg);
+    padding: 42px 60px 46px;
+    display: flex; flex-direction: column;
+    opacity: 0; visibility: hidden;
+    transform: translateX(26px);
+    transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s;
+  }
+  .slide.active {
+    opacity: 1; visibility: visible; transform: none; z-index: 2;
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .slide::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0;
+    height: 5px; background: var(--green);
+  }
+
+  /* ===== cabecalho padrao ===== */
+  .shead { flex: 0 0 auto; }
+  .kicker {
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    letter-spacing: .09em; text-transform: uppercase; color: var(--green);
+  }
+  .h {
+    font-size: 40px; font-weight: 800; line-height: 1.06;
+    letter-spacing: -.02em; margin-top: 8px;
+  }
+  .accent {
+    display: block; width: 92px; height: 4px; border-radius: 2px;
+    background: var(--green); margin-top: 12px;
+  }
+  .sub { font-size: 18px; color: var(--muted); margin-top: 11px; line-height: 1.35; }
+  .body { flex: 1; min-height: 0; margin-top: 24px; }
+  .foot {
+    position: absolute; left: 60px; right: 60px; bottom: 16px;
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+    color: var(--dim); pointer-events: none;
+  }
+
+  /* ===== blocos reutilizaveis ===== */
+  .grid { display: grid; gap: 24px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .card2 {
+    background: var(--card-2); border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .tag {
+    display: inline-flex; align-items: center; padding: 5px 12px;
+    border-radius: 999px; font-family: var(--mono); font-size: 10px;
+    font-weight: 700; letter-spacing: .08em; border: 1px solid;
+  }
+  .tag.red { color: var(--red); border-color: rgba(255, 77, 109, .55); background: rgba(255, 77, 109, .1); }
+
+  /* ===== capa ===== */
+  .slide.cover { padding: 0; display: grid; grid-template-columns: 1fr 470px; }
+  .slide.cover::before { right: auto; width: 12px; height: 100%; }
+  .cover-left {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 60px 24px 60px 84px;
+  }
+  .cover-title {
+    font-size: 62px; font-weight: 800; line-height: 1.02;
+    letter-spacing: -.028em; margin-top: 18px;
+  }
+  .cover-sub {
+    font-size: 20px; color: var(--muted); line-height: 1.45;
+    max-width: 580px; margin-top: 26px;
+  }
+  .cover-rule { width: 430px; height: 1px; background: var(--line-2); margin: 42px 0 20px; }
+  .cover-meta {
+    font-family: var(--mono); font-size: 12px; color: var(--dim);
+    letter-spacing: .06em;
+  }
+  .cover-note { font-family: var(--mono); font-size: 11px; color: var(--dim); margin-top: 10px; }
+  .cover-chart { margin: 108px 56px 108px 0; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ===== cartoes de grafico ===== */
+  .chart-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+    min-height: 0;
+  }
+  .chart { flex: 1; min-height: 0; padding: 8px 6px 0 8px; }
+  .chart svg { width: 100%; height: 100%; display: block; }
+  .chart-cap {
+    padding: 0 20px 16px; font-family: var(--mono); font-size: 10px;
+    color: var(--dim); letter-spacing: .06em;
+  }
+
+  /* ===== slide 2 ===== */
+  .items { display: flex; flex-direction: column; gap: 18px; margin-top: 24px; }
+  .item { position: relative; padding-left: 18px; --c: var(--green); }
+  .item::before {
+    content: ""; position: absolute; left: 0; top: 2px; bottom: 2px;
+    width: 3px; border-radius: 2px; background: var(--c);
+  }
+  .item b { display: block; font-size: 16px; font-weight: 700; }
+  .item span { display: block; font-size: 14px; color: var(--muted); line-height: 1.4; margin-top: 3px; }
+
+  /* ===== slide 3 ===== */
+  .level-map { position: relative; overflow: hidden; }
+  .axis {
+    position: absolute; left: 54px; top: 12%; bottom: 16%; width: 2px;
+    background: var(--line-2);
+  }
+  .lvl { position: absolute; left: 54px; right: 40px; height: 0; --c: var(--gold); }
+  .lvl::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 0;
+    border-top: 2px dashed var(--c); opacity: .9;
+  }
+  .lvl-name {
+    position: absolute; left: 12px; top: -28px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    letter-spacing: .06em; color: var(--c);
+  }
+  .lvl-note {
+    position: absolute; right: 78px; top: 8px;
+    font-family: var(--mono); font-size: 10.5px; color: var(--dim);
+  }
+  .pricearrow {
+    position: absolute; right: 42px; top: 17%; height: 62%; width: 3px;
+    background: var(--green); border-radius: 2px;
+  }
+  .pricearrow::before {
+    content: ""; position: absolute; left: -5px; top: -12px;
+    border-left: 6.5px solid transparent; border-right: 6.5px solid transparent;
+    border-bottom: 13px solid var(--green);
+  }
+  .map-legend {
+    position: absolute; left: 66px; bottom: 26px;
+    font-family: var(--mono); font-size: 11px; color: var(--dim);
+    letter-spacing: .04em;
+  }
+  .side-item { padding: 18px 22px; border-left: 3px solid var(--c); display: flex; flex-direction: column; justify-content: center; }
+  .side-item h3 { font-size: 19px; letter-spacing: -.01em; }
+  .side-item p { font-size: 14.5px; color: var(--muted); line-height: 1.45; margin-top: 6px; }
+
+  /* ===== slide 4 ===== */
+  .orb-card { padding: 22px 26px; }
+  .orb-time { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--green); }
+  .orb-label { font-size: 17px; font-weight: 800; letter-spacing: .01em; margin-top: 8px; }
+  .orb-card p { font-size: 14.5px; color: var(--muted); line-height: 1.5; margin-top: 10px; }
+  .goldband { border-left: 4px solid var(--gold); padding: 20px 28px; }
+  .goldband b { color: var(--gold); font-size: 16px; }
+  .goldband p { font-size: 17px; line-height: 1.45; margin-top: 6px; }
+
+  /* ===== slides 5 e 6 (setups) ===== */
+  .setup-list { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .setup-row {
+    flex: 1; min-height: 0; display: grid;
+    grid-template-columns: 34px 178px 1fr; align-items: center; gap: 6px;
+    padding: 0 16px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 12px;
+  }
+  .setup-row .num { font-family: var(--mono); font-size: 19px; font-weight: 700; color: var(--c); }
+  .setup-row b { font-size: 16px; font-weight: 700; }
+  .setup-row .desc { font-size: 14px; color: var(--muted); line-height: 1.3; }
+
+  /* ===== slide 7 ===== */
+  .tick-list, .dot-list { list-style: none; display: flex; flex-direction: column; }
+  .tick-list { gap: 11px; margin-top: 18px; }
+  .tick-list li {
+    position: relative; padding-left: 20px; font-size: 15px; line-height: 1.45;
+  }
+  .tick-list li::before {
+    content: "▸"; position: absolute; left: 0; top: 1px;
+    color: var(--green); font-size: 12px;
+  }
+  .dot-list { gap: 12px; margin-top: 18px; }
+  .dot-list li {
+    position: relative; padding-left: 18px; font-size: 14.5px;
+    line-height: 1.45; color: var(--muted);
+  }
+  .dot-list li::before {
+    content: "•"; position: absolute; left: 0; top: 0;
+    color: var(--red); font-size: 16px; line-height: 1.25;
+  }
+  .card-rule { height: 1px; background: var(--line); margin: auto 0 14px; }
+  .card-rule + .mono { font-size: 12.5px; font-weight: 700; color: var(--gold); letter-spacing: .02em; }
+
+  /* ===== slide 8 ===== */
+  .filter-card { padding: 18px 22px; border-top: 3px solid var(--c); }
+  .filter-card h4 {
+    font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+    letter-spacing: .06em; color: var(--c);
+  }
+  .filter-card p { font-size: 14.5px; color: var(--muted); line-height: 1.45; margin-top: 10px; }
+
+  /* ===== slide 9 ===== */
+  .note-box {
+    margin-top: auto; padding: 14px 16px; border-radius: 12px;
+    background: rgba(255, 206, 77, .08);
+    border: 1px solid rgba(255, 206, 77, .35);
+    color: var(--gold); font-size: 14.5px; font-weight: 600; line-height: 1.4;
+  }
+
+  /* ===== slide 10 ===== */
+  .stat-card { padding: 18px 22px; }
+  .stat-big { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--c); line-height: 1; }
+  .stat-label { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .rule {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 17px; line-height: 1.3;
+  }
+  .rule::before {
+    content: ""; flex: 0 0 auto; width: 4px; height: 20px;
+    border-radius: 2px; background: var(--red);
+  }
+
+  /* ===== slide 11 ===== */
+  .err-card { padding: 18px 22px; }
+  .err-head { display: flex; align-items: center; gap: 10px; }
+  .err-x { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--red); }
+  .err-head b { font-size: 16px; font-weight: 700; line-height: 1.2; }
+  .err-card p { font-size: 14px; color: var(--muted); line-height: 1.45; margin-top: 10px; }
+
+  /* ===== slide 12 ===== */
+  .check {
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 18px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 12px;
+  }
+  .box {
+    flex: 0 0 auto; width: 22px; height: 22px;
+    border: 1.5px solid var(--line-2); border-radius: 6px;
+  }
+  .check span:last-child { font-size: 14.5px; line-height: 1.3; }
+
+  /* ===== slide 13 ===== */
+  .pillar { padding: 20px 24px; border-top: 3px solid var(--c); }
+  .pillar h4 {
+    font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+    letter-spacing: .06em; color: var(--c);
+  }
+  .pillar p { font-size: 15.5px; line-height: 1.45; margin-top: 14px; }
+
+  /* ===== controles ===== */
+  .bar {
+    position: fixed; top: 14px; right: 16px; z-index: 30;
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 8px 6px 14px;
+    background: rgba(6, 9, 15, .76); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 999px;
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    transition: opacity .25s ease;
+  }
+  .bar-brand { font-weight: 700; color: var(--txt); letter-spacing: .06em; font-size: 10.5px; }
+  .bar-brand b { color: var(--green); }
+  .counter { margin-left: 8px; letter-spacing: .06em; white-space: nowrap; }
+  .counter b { color: var(--green); }
+  .nav-btn {
+    display: grid; place-items: center; width: 28px; height: 28px;
+    border-radius: 50%; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .04); color: var(--txt);
+    font-family: var(--mono); font-size: 13px; cursor: pointer;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--green); color: #04120c; border-color: var(--green); }
+  .nav-btn:disabled { opacity: .3; cursor: default; }
+  .nav-btn:focus-visible, .bar a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .site-link { margin-left: 6px; padding-left: 12px; border-left: 1px solid var(--line); color: var(--muted); font-size: 10.5px; white-space: nowrap; }
+  .site-link:hover { color: var(--green); }
+  .progress { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, .05); z-index: 30; }
+  .progress span { display: block; height: 100%; width: 0; background: var(--green); transition: width .3s ease; }
+  .hint {
+    position: fixed; left: 16px; bottom: 12px; z-index: 30;
+    font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: .05em;
+  }
+  .hint kbd {
+    font-family: var(--mono); border: 1px solid var(--line); border-radius: 4px;
+    padding: 1px 5px; color: var(--muted); background: rgba(255, 255, 255, .03);
+  }
+  @media (max-width: 720px) {
+    .hint { display: none; }
+    .bar { top: 8px; right: 8px; padding: 5px 6px 5px 10px; }
+    .bar-brand { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .slide.active { transition: none; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="viewport">
+  <main class="deck" id="deck">
+
+    <!-- 01 · CAPA -->
+    <section class="slide cover active" aria-label="Capa">
+      <div class="cover-left">
+        <span class="kicker">Estratégia · Day Trade · WIN / WDO</span>
+        <h1 class="cover-title">Rompimento de<br>Abertura e <em>Máxima</em><br>do Dia</h1>
+        <p class="cover-sub">Comprar ou vender? Regras objetivas para operar o rompimento com nível, stop e alvo definidos antes do mercado abrir.</p>
+        <div class="cover-rule"></div>
+        <div class="cover-meta">13 SLIDES &nbsp;|&nbsp; ABERTURA 9:00 &nbsp;|&nbsp; RISCO 1% AO DIA</div>
+        <div class="cover-note">Material educacional. Não é recomendação de investimento.</div>
+      </div>
+      <div class="chart-card cover-chart">
+        <div class="chart" data-chart="cover"></div>
+        <div class="chart-cap">ROMPIMENTO COM CONTINUAÇÃO</div>
+      </div>
+    </section>
+
+    <!-- 02 · CONCEITO -->
+    <section class="slide" aria-label="O que é rompimento">
+      <header class="shead">
+        <span class="kicker">Conceito</span>
+        <h2 class="h">O que é rompimento</h2>
+        <span class="accent"></span>
+        <p class="sub">É o preço superando um nível que vinha sendo respeitado — e ficando lá.</p>
+      </header>
+      <div class="body grid" style="grid-template-columns: 1fr 356px;">
+        <article class="card" style="padding: 28px 32px; display: flex; flex-direction: column;">
+          <h3 style="font-size: 21px;">Rompimento é aceitação, não pavio.</h3>
+          <p class="muted" style="font-size: 16.5px; line-height: 1.5; margin-top: 10px;">
+            O nível é visível para todo o mercado. Quando ele cede, as ordens stop acumuladas alimentam o movimento.
+          </p>
+          <div class="items">
+            <div class="item" style="--c: var(--green);">
+              <b>Nível visível</b>
+              <span>Todo mundo vê o mesmo preço. Isso cria uma decisão coletiva.</span>
+            </div>
+            <div class="item" style="--c: var(--gold);">
+              <b>Fechamento fora</b>
+              <span>Candle fechando além do nível vale mais que um pavio de 2 segundos.</span>
+            </div>
+            <div class="item" style="--c: var(--blue);">
+              <b>Quem rompe, manda</b>
+              <span>Rompimento com volume define o viés do dia com mais frequência.</span>
+            </div>
+          </div>
+        </article>
+        <article class="card2" style="padding: 26px 26px; display: flex; flex-direction: column;">
+          <span class="tag red">ATENÇÃO</span>
+          <h3 style="font-size: 21px; margin-top: 18px;">Pavio não é rompimento</h3>
+          <p class="muted" style="font-size: 15.5px; line-height: 1.55; margin-top: 12px;">
+            Preço furou e voltou para dentro do range: isso é liquidez sendo capturada, não continuação. O rompimento válido tem fechamento, volume e o nível virando suporte (ou resistência).
+          </p>
+          <div class="mono" style="margin-top: auto; font-size: 13px; font-weight: 700; color: var(--green); letter-spacing: .04em;">
+            REGRA: SEM FECHAMENTO, SEM TRADE.
+          </div>
+        </article>
+      </div>
+      <footer class="foot"><span>TRADEVAULT</span><span>02</span></footer>
+    </section>
+
+    <!-- 03 · MAPA DO DIA -->
+    <section class="slide" aria-label="Os três níveis que importam">
+      <header class="shead">
+        <span class="kicker">Mapa do dia</span>
+        <h2 class="h">Os três níveis que importam</h2>
+        <span class="accent"></span>
+        <p class="sub">Toda decisão de compra ou venda nasce da relação do preço com eles.</p>
+      </header>
+      <div class="body grid" style="grid-template-columns: 1fr 1fr;">
+        <article class="card2 level-map" aria-hidden="true">
+          <span class="axis"></span>
+          <div class="lvl" style="top: 16%; --c: var(--gold);">
+            <span class="lvl-name">MÁXIMA DO DIA</span>
+            <span class="lvl-note">compra acima</span>
+          </div>
+          <div class="lvl" style="top: 47%; --c: var(--blue);">
+            <span class="lvl-name">ABERTURA</span>
+            <span class="lvl-note">viés do dia</span>
+          </div>
+          <div class="lvl" style="top: 78%; --c: var(--red);">
+            <span class="lvl-name">MÍNIMA DO DIA</span>
+            <span class="lvl-note">venda abaixo</span>
+          </div>
+          <span class="pricearrow"></span>
+          <div class="map-legend">PREÇO SUBINDO &nbsp;→&nbsp; ACIMA DA ABERTURA = COMPRADORES</div>
+        </article>
+        <div style="display: flex; flex-direction: column; gap: 18px;">
+          <article class="card side-item" style="--c: var(--gold); flex: 1;">
+            <h3>Máxima do dia (HOD)</h3>
+            <p>Rompimento para cima é sinal de compra. Abaixo dela o viés é neutro: não há motivo para comprar no meio do range.</p>
+          </article>
+          <article class="card side-item" style="--c: var(--blue); flex: 1;">
+            <h3>Abertura</h3>
+            <p>Primeiro preço do dia. Acima da abertura, compradores no controle; abaixo, vendedores. É o divisor de águas do pregão.</p>
+          </article>
+          <article class="card side-item" style="--c: var(--red); flex: 1;">
+            <h3>Mínima do dia (LOD)</h3>
+            <p>Rompimento para baixo é sinal de venda. Fechou abaixo, a expectativa é continuação — não é hora de procurar fundo.</p>
+          </article>
+        </div>
+      </div>
+      <footer class="foot"><span>TRADEVAULT</span><span>03</span></footer>
+    </section>
+
+    <!-- 04 · RANGE DE ABERTURA -->
+    <section class="slide" aria-label="Range de abertura (ORB)">
+      <header class="shead">
+        <span class="kicker">Setup 1</span>
+        <h2 class="h">Range de abertura (ORB)</h2>
+        <span class="accent"></span>
+        <p class="sub">Marcar a faixa dos primeiros minutos e operar apenas o fechamento fora dela.</p>
+      </header>
+      <div class="body" style="display: flex; flex-direction: column; gap: 24px;">
+        <div class="grid" style="grid-template-columns: repeat(3, 1fr); flex: 1; min-height: 0;">
+          <article class="card orb-card">
+            <div class="orb-time">9:00 – 9:15</div>
+            <div class="orb-label">MARCAÇÃO</div>
+            <p>Anote a máxima e a mínima dos primeiros 15 minutos. Essa faixa é o range. Nada de operar dentro dele.</p>
+          </article>
+          <article class="card orb-card">
+            <div class="orb-time">9:15 – 10:30</div>
+            <div class="orb-label">JANELA</div>
+            <p>O rompimento com fechamento fora do range é o gatilho. Depois das 10:30 o sinal perde qualidade.</p>
+          </article>
+          <article class="card orb-card">
+            <div class="orb-time">Fim do dia</div>
+            <div class="orb-label">DESCARTE</div>
+            <p>Range muito largo (maior que o range médio dos últimos dias) engole o stop. Ignore o setup.</p>
+          </article>
+        </div>
+        <div class="card2 goldband">
+          <b>A regra que evita a maior parte das perdas:</b>
+          <p>Se o preço está no meio do range, você não tem trade. Só existe operação no fechamento fora da faixa — e o stop vai do outro lado do range.</p>
+        </div>
+      </div>
+      <footer class="foot"><span>TRADEVAULT</span><span>04</span></footer>
+    </section>
+
+    <!-- 05 · COMPRA -->
+    <section class="slide" aria-label="Rompimento de alta: compra">
+      <header class="shead">
+        <span class="kicker">Setup 2</span>
+        <h2 class="h">Rompimento de alta: COMPRA</h2>
+        <span class="accent"></span>
+        <p class="sub">Seis confirmações. Faltando uma, o trade não existe.</p>
+      </header>
+      <div class="body grid" style="grid-template-columns: 1fr 332px; gap: 26px;">
+        <div class="setup-list" style="--c: var(--green);">
+          <div class="setup-row"><span class="num">1</span><b>Viés definido</b><span class="desc">Preço acima da abertura e do fechamento anterior.</span></div>
+          <div class="setup-row"><span class="num">2</span><b>Fechamento fora</b><span class="desc">Candle fechou acima da máxima do range/do dia.</span></div>
+          <div class="setup-row"><span class="num">3</span><b>Volume</b><span class="desc">Candle de rompimento com volume acima da média.</span></div>
+          <div class="setup-row"><span class="num">4</span><b>Entrada</b><span class="desc">No fechamento do candle ou no retest do nível.</span></div>
+          <div class="setup-row"><span class="num">5</span><b>Stop</b><span class="desc">Abaixo da mínima do candle de rompimento.</span></div>
+          <div class="setup-row"><span class="num">6</span><b>Alvo</b><span class="desc">1,5× a 2× o risco. Parcial em 1× o risco.</span></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart" data-chart="buy"></div>
+          <div class="chart-cap">COMPRA NO FECHAMENTO ACIMA DO RANGE</div>
+        </div>
+      </div>
+      <footer class="foot"><span>TRADEVAULT</span><span>05</span></footer>
+    </section>
+
+    <!-- 06 · VENDA -->
+    <section class="slide" aria-label="Rompimento de baixa: venda">
+      <header class="shead">
+        <span class="kicker">Setup 3</span>
+        <h2 class="h">Rompimento de baixa: VENDA</h2>
+        <span class="accent"></span>
+        <p class="sub">O espelho da compra. Mesma disciplina, direção contrária.</p>
+      </header>
+      <div class="body grid" style="grid-template-columns: 1fr 332px; gap: 26px;">
+        <div class="setup-list" style="--c: var(--red);">
+          <div class="setup-row"><span class="num">1</span><b>Viés definido</b><span class="desc">Preço abaixo da abertura e do fechamento anterior.</span></div>
+          <div class="setup-row"><span class="num">2</span><b>Fechamento fora</b><span class="desc">Candle fechou abaixo da mínima do range/do dia.</span></div>
+          <div class="setup-row"><span class="num">3</span><b>Volume</b><span class="desc">Candle de rompimento com volume acima da média.</span></div>
+          <div class="setup-row"><span class="num">4</span><b>Entrada</b><span class="desc">No fechamento do candle ou no retest do nível.</span></div>
+          <div class="setup-row"><span class="num">5</span><b>Stop</b><span class="desc">Acima da máxima do candle de rompimento.</span></div>
+          <div class="setup-row"><span class="num">6</span><b>Alvo</b><span class="desc">1,5× a 2× o risco. Parcial em 1× o risco.</span></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart" data-chart="sell"></div>
+          <div class="chart-cap">VENDA NO FECHAMENTO ABAIXO DO RANGE</div>
+        </div>
+      </div>
+      <footer class="foot"><span>TRADEVAULT</span><span>06</span></footer>
+    </section>
+
+    <!-- 07 · MÁXIMA DO DIA -->
+    <section class="slide" aria-label="Rompimento da máxima do dia">
+      <header class="shead">
+        <span class="kicker">Setup 4</span>
+        <h2 class="h">Rompimento da máxima do dia</h2>
+        <span class="accent"></span>
+        <p class="sub">Quando o preço já fez topo no dia e volta a rompê-lo com força.</p>
+      </header>
+      <div class="body grid" style="grid-template-columns: 1fr 1fr;">
+        <article class="card" style="padding: 26px 28px; display: flex; flex-direction: column;">
+          <h3 style="font-size: 21px; color: var(--gold);">Como operar</h3>
+          <ul class="tick-list">
+            <li>A máxima do dia é dinâmica: cada novo topo atualiza o nível.</li>
+            <li>Compra quando o preço fecha acima da máxima anterior, com volume.</li>
+            <li>Stop abaixo do último fundo (não abaixo da máxima rompida).</li>
+            <li>Alvo na extensão do range do dia ou no próximo número redondo.</li>
+            <li>Venda é o espelho: rompeu a mínima do dia, opera a queda.</li>
+          </ul>
+          <div class="card-rule"></div>
+          <div class="mono">HOD + VOLUME + FECHAMENTO ACIMA = CONTINUAÇÃO</div>
+        </article>
+        <article class="card2" style="padding: 26px 28px; display: flex; flex-direction: column;">
+          <span class="tag red" style="align-self: flex-start;">CUIDADO</span>
+          <h3 style="font-size: 21px; margin-top: 16px;">Quando o HOD engana</h3>
+          <ul class="dot-list">
+            <li>Rompimento no fim do dia (16:30+) costuma ser armadilha de liquidez.</li>
+            <li>Máxima rompida sem volume = topo duplo esperando o retorno.</li>
+            <li>Em tendência já esticada, o rompimento é a saída de quem entrou antes.</li>
+          </ul>
+          <div class="card-rule"></div>
+          <div class="mono">SEM VOLUME, NÃO É ROMPIMENTO — É ARMADILHA.</div>
+        </article>
+      </div>
+      <footer class="foot"><span>TRADEVAULT</span><span>07</span></footer>
+    </section>
+
+    <!-- 08 · FILTROS -->
+    <section class="slide" aria-label="Quando o rompimento vale a pena">
+      <header class="shead">
+        <span class="kicker">Filtros</span>
+        <h2 class="h">Quando o rompimento vale a pena</h2>
+        <span class="accent"></span>
+        <p class="sub">O mesmo setup funciona ou falha dependendo do contexto. Cheque antes de clicar.</p>
+      </header>
+      <div class="body grid" style="grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 18px;">
+        <article class="card filter-card" style="--c: var(--green);">
+          <h4>VOLUME</h4>
+          <p>Candle de rompimento acima da média dos últimos 20. Sem volume, é armadilha.</p>
+        </article>
+        <article class="card filter-card" style="--c: var(--blue);">
+          <h4>HORÁRIO</h4>
+          <p>Melhor janela: 9:15–10:30 e 15:00–17:00. Evite o almoço (11:30–13:30), quando o mercado morre.</p>
+        </article>
+        <article class="card filter-card" style="--c: var(--gold);">
+          <h4>VOLATILIDADE</h4>
+          <p>Range de abertura muito largo ou ATR baixo demais inviabiliza o risco-retorno.</p>
+        </article>
+        <article class="card filter-card" style="--c: var(--red);">
+          <h4>NOTÍCIA</h4>
+          <p>Payroll e CPI às 8:30 de NY (10:30 em Brasília) furam qualquer nível. Espere o dado sair.</p>
+        </article>
+        <article class="card filter-card" style="--c: var(--blue);">
+          <h4>CORRELAÇÃO</h4>
+          <p>WIN anda com S&amp;P 500; WDO anda com o dólar lá fora. Rompimento contra o exterior tem menos fôlego.</p>
+        </article>
+        <article class="card filter-card" style="--c: var(--green);">
+          <h4>TENDÊNCIA</h4>
+          <p>Rompimento a favor da tendência do dia tem taxa de acerto maior que rompimento contra.</p>
+        </article>
+      </div>
+      <footer class="foot"><span>TRADEVAULT</span><span>08</span></footer>
+    </section>
+
+    <!-- 09 · FAKEOUT -->
+    <section class="slide" aria-label="Falso rompimento (fakeout)">
+      <header class="shead">
+        <span class="kicker">Armadilha</span>
+        <h2 class="h">Falso rompimento (fakeout)</h2>
+        <span class="accent"></span>
+        <p class="sub">O mercado pega o stop de quem entrou cedo. Você não precisa ser essa pessoa.</p>
+      </header>
+      <div class="body grid" style="grid-template-columns: 1.15fr .85fr; gap: 26px;">
+        <div class="chart-card">
+          <div class="chart" data-chart="fakeout"></div>
+          <div class="chart-cap">PAVIO ACIMA, FECHAMENTO DENTRO = FALSO</div>
+        </div>
+        <article class="card" style="padding: 26px 28px; display: flex; flex-direction: column;">
+          <h3 style="font-size: 21px;">Sinais de que vai falhar</h3>
+          <ul class="dot-list">
+            <li>Pavio longo no candle do rompimento.</li>
+            <li>Volta para dentro do range em 1–2 candles.</li>
+            <li>Volume caindo justamente na quebra.</li>
+            <li>Preço bate no nível e trava (topo/fundo duplo).</li>
+          </ul>
+          <div class="note-box">
+            Regra: voltou para dentro do range, saia. Duas tentativas falhas = encerre o dia.
+          </div>
+        </article>
+      </div>
+      <footer class="foot"><span>TRADEVAULT</span><span>09</span></footer>
+    </section>
+
+    <!-- 10 · RISCO -->
+    <section class="slide" aria-label="Onde o rompimento mata a conta">
+      <header class="shead">
+        <span class="kicker">Risco</span>
+        <h2 class="h">Onde o rompimento mata a conta</h2>
+        <span class="accent"></span>
+        <p class="sub">A estratégia não perde por falta de sinal. Perde por falta de tamanho.</p>
+      </header>
+      <div class="body" style="display: flex; flex-direction: column; gap: 26px;">
+        <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap: 18px; flex: 0 0 auto;">
+          <article class="card stat-card" style="--c: var(--green);">
+            <div class="stat-big">1%</div>
+            <div class="stat-label">Risco máximo por trade</div>
+          </article>
+          <article class="card stat-card" style="--c: var(--red);">
+            <div class="stat-big">5%</div>
+            <div class="stat-label">Perda máxima no dia</div>
+          </article>
+          <article class="card stat-card" style="--c: var(--gold);">
+            <div class="stat-big">1:1,5</div>
+            <div class="stat-label">Relação risco-retorno mínima</div>
+          </article>
+          <article class="card stat-card" style="--c: var(--blue);">
+            <div class="stat-big">2</div>
+            <div class="stat-label">Tentativas por ativo no dia</div>
+          </article>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 4px;">
+          <div class="rule">Stop no nível, não no valor que você aceita perder.</div>
+          <div class="rule">Depois de 2 stops, o dia acabou. Não existe revanche.</div>
+          <div class="rule">Nunca aumente a posição para recuperar o prejuízo do rompimento anterior.</div>
+          <div class="rule">Custos de corretagem e emolumentos entram na conta do day trade.</div>
+        </div>
+      </div>
+      <footer class="foot"><span>TRADEVAULT</span><span>10</span></footer>
+    </section>
+
+    <!-- 11 · ERROS -->
+    <section class="slide" aria-label="Os 6 erros que quebram o setup">
+      <header class="shead">
+        <span class="kicker">Erros</span>
+        <h2 class="h">Os 6 erros que quebram o setup</h2>
+        <span class="accent"></span>
+        <p class="sub">Todos evitáveis com uma regra escrita antes do pregão.</p>
+      </header>
+      <div class="body grid" style="grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 18px;">
+        <article class="card err-card">
+          <div class="err-head"><span class="err-x">✕</span><b>Comprar no meio do range</b></div>
+          <p>Sem nível rompido não existe trade. Você está apostando, não operando.</p>
+        </article>
+        <article class="card err-card">
+          <div class="err-head"><span class="err-x">✕</span><b>Entrar sem stop</b></div>
+          <p>O rompimento falha com frequência. Sem stop, uma falha apaga o mês.</p>
+        </article>
+        <article class="card err-card">
+          <div class="err-head"><span class="err-x">✕</span><b>Operar todo rompimento</b></div>
+          <p>Filtre por volume, horário e contexto. Sinal sem filtro é ruído.</p>
+        </article>
+        <article class="card err-card">
+          <div class="err-head"><span class="err-x">✕</span><b>Mover o stop contra você</b></div>
+          <p>Stop existe para ser respeitado. Mexer nele transforma perda pequena em prejuízo grande.</p>
+        </article>
+        <article class="card err-card">
+          <div class="err-head"><span class="err-x">✕</span><b>Insistir no ativo errado</b></div>
+          <p>Rompimento falhou duas vezes no WIN? Vá para o WDO ou pare.</p>
+        </article>
+        <article class="card err-card">
+          <div class="err-head"><span class="err-x">✕</span><b>Operar notícia</b></div>
+          <p>Payroll e CPI furam nível e stop no mesmo candle. Espere o dado.</p>
+        </article>
+      </div>
+      <footer class="foot"><span>TRADEVAULT</span><span>11</span></footer>
+    </section>
+
+    <!-- 12 · CHECKLIST -->
+    <section class="slide" aria-label="Antes de clicar, responda">
+      <header class="shead">
+        <span class="kicker">Checklist</span>
+        <h2 class="h">Antes de clicar, responda</h2>
+        <span class="accent"></span>
+        <p class="sub">Se qualquer resposta for NÃO, o trade não existe hoje.</p>
+      </header>
+      <div class="body" style="display: flex; flex-direction: column; gap: 14px;">
+        <div class="grid" style="grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); gap: 10px 26px; flex: 1; min-height: 0;">
+          <div class="check"><span class="box"></span><span>O nível está definido e visível (abertura, máxima ou mínima)?</span></div>
+          <div class="check"><span class="box"></span><span>Tem notícia relevante nos próximos 15 minutos?</span></div>
+          <div class="check"><span class="box"></span><span>O candle fechou fora do nível, não só fez pavio?</span></div>
+          <div class="check"><span class="box"></span><span>Meu stop está no nível e cabe em 1% do capital?</span></div>
+          <div class="check"><span class="box"></span><span>O volume do rompimento está acima da média?</span></div>
+          <div class="check"><span class="box"></span><span>O alvo dá pelo menos 1,5× o risco?</span></div>
+          <div class="check"><span class="box"></span><span>O horário está dentro da janela boa (9:15–10:30 ou 15:00–17:00)?</span></div>
+          <div class="check"><span class="box"></span><span>Já tomei 2 stops hoje?</span></div>
+        </div>
+        <div class="mono" style="font-size: 11px; color: var(--dim); letter-spacing: .05em;">
+          IMPRIMA ESTA PÁGINA. ELA VALE MAIS QUE QUALQUER INDICADOR.
+        </div>
+      </div>
+      <footer class="foot"><span>TRADEVAULT</span><span>12</span></footer>
+    </section>
+
+    <!-- 13 · RESUMO -->
+    <section class="slide" aria-label="Resumo">
+      <header class="shead">
+        <span class="kicker">Resumo</span>
+        <h2 class="h" style="font-size: 42px; line-height: 1.14; margin-top: 16px; max-width: 1120px;">
+          Nível definido antes. Stop definido antes. <em>Alvo definido antes.</em>
+        </h2>
+        <p class="sub" style="margin-top: 18px; font-size: 18px;">
+          Sem os três, o que você tem não é rompimento — é aposta com nome bonito.
+        </p>
+      </header>
+      <div class="body grid" style="grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 46px;">
+        <article class="card pillar" style="--c: var(--green);">
+          <h4>ROMPIMENTO</h4>
+          <p>Abertura, máxima e mínima do dia. Fechamento fora, com volume.</p>
+        </article>
+        <article class="card pillar" style="--c: var(--blue);">
+          <h4>DIREÇÃO</h4>
+          <p>Acima da abertura e da máxima: compra. Abaixo da mínima: venda.</p>
+        </article>
+        <article class="card pillar" style="--c: var(--gold);">
+          <h4>DISCIPLINA</h4>
+          <p>1% por trade, 5% no dia, duas tentativas. Depois, encerra.</p>
+        </article>
+      </div>
+      <footer class="foot"><span>TRADEVAULT &nbsp;•&nbsp; MATERIAL EDUCACIONAL &nbsp;•&nbsp; NÃO É RECOMENDAÇÃO</span><span>13</span></footer>
+    </section>
+
+  </main>
+</div>
+
+<header class="bar" aria-label="Controles da apresentação">
+  <span class="bar-brand">TRADE<b>VAULT</b></span>
+  <span class="counter"><b id="cur">01</b> / <span id="total">13</span></span>
+  <button class="nav-btn" id="prev" type="button" aria-label="Slide anterior" title="Anterior (←)">←</button>
+  <button class="nav-btn" id="next" type="button" aria-label="Próximo slide" title="Próximo (→)">→</button>
+  <button class="nav-btn" id="fs" type="button" aria-label="Tela cheia" title="Tela cheia (F)">⛶</button>
+  <a class="site-link" href="../index.html">← Site</a>
+</header>
+
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+<div class="hint" aria-hidden="true"><kbd>←</kbd> <kbd>→</kbd> navegar &nbsp;·&nbsp; <kbd>F</kbd> tela cheia</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =========================================================
+     GRÁFICOS DE CANDLES (SVG)
+     ========================================================= */
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var C = {
+    green: "#00e58a", red: "#ff4d6d", gold: "#ffce4d",
+    dim: "#8a97ad", grid: "#151e2d"
+  };
+
+  var CHARTS = {
+    cover: {
+      chart: [
+        [100.0, 100.4, 99.6, 99.9], [99.9, 100.2, 99.5, 100.1],
+        [100.1, 100.5, 99.8, 99.9], [99.9, 100.3, 99.7, 100.2],
+        [100.2, 100.9, 100.1, 100.8], [100.8, 101.3, 100.6, 101.1],
+        [101.1, 101.2, 100.7, 100.9], [100.9, 101.6, 100.8, 101.5],
+        [101.5, 102.0, 101.3, 101.9], [101.9, 102.1, 101.6, 101.8],
+        [101.8, 102.4, 101.7, 102.3], [102.3, 102.6, 102.0, 102.2],
+        [102.2, 102.8, 102.1, 102.7], [102.7, 103.0, 102.4, 102.9]
+      ],
+      levels: [[100.5, "MÁX. DO RANGE", "gold"]]
+    },
+    buy: {
+      chart: [
+        [100.0, 100.4, 99.6, 99.9], [99.9, 100.2, 99.5, 100.1],
+        [100.1, 100.5, 99.8, 99.9], [99.9, 100.3, 99.7, 100.2],
+        [100.2, 100.9, 100.1, 100.8], [100.8, 101.3, 100.6, 101.1],
+        [101.1, 101.2, 100.7, 100.9], [100.9, 101.6, 100.8, 101.5],
+        [101.5, 102.0, 101.3, 101.9], [101.9, 102.1, 101.6, 101.8],
+        [101.8, 102.4, 101.7, 102.3], [102.3, 102.6, 102.0, 102.2]
+      ],
+      levels: [[100.5, "ENTRADA", "gold"], [100.1, "STOP", "red"], [101.7, "ALVO 1,5×", "green"]]
+    },
+    sell: {
+      chart: [
+        [103.0, 103.4, 102.6, 102.9], [102.9, 103.2, 102.5, 103.1],
+        [103.1, 103.5, 102.8, 102.9], [102.9, 103.3, 102.7, 103.2],
+        [103.2, 103.3, 102.4, 102.5], [102.5, 102.7, 101.9, 102.0],
+        [102.0, 102.3, 101.9, 102.1], [102.1, 102.2, 101.4, 101.5],
+        [101.5, 101.6, 100.9, 101.0], [101.0, 101.2, 100.8, 101.1],
+        [101.1, 101.2, 100.4, 100.5], [100.5, 100.7, 99.9, 100.0]
+      ],
+      levels: [[102.6, "ENTRADA", "gold"], [103.0, "STOP", "red"], [101.4, "ALVO 1,5×", "green"]]
+    },
+    fakeout: {
+      chart: [
+        [100.0, 100.4, 99.6, 100.0], [100.0, 100.5, 99.7, 100.2],
+        [100.2, 100.4, 99.8, 100.0], [100.0, 100.3, 99.6, 100.1],
+        [100.1, 101.2, 100.0, 100.4], [100.4, 100.6, 99.9, 99.8],
+        [99.8, 100.0, 99.2, 99.3], [99.3, 99.6, 98.8, 98.9],
+        [98.9, 99.2, 98.4, 98.5], [98.5, 98.8, 98.0, 98.2]
+      ],
+      levels: [[100.5, "MÁX. DO RANGE", "gold"], [99.6, "MÍN. DO RANGE", "dim"]]
+    }
+  };
+
+  function svgEl(name, attrs, textContent) {
+    var el = document.createElementNS(SVG_NS, name);
+    for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) el.setAttribute(k, attrs[k]);
+    if (textContent != null) el.textContent = textContent;
+    return el;
+  }
+
+  function drawChart(container, cfg) {
+    if (!container || !cfg) return;
+    var W = 420, H = 420;
+    var pl = 12, pr = 104, pt = 16, pb = 12;
+    var px = pl, py = pt, pw = W - pl - pr, ph = H - pt - pb;
+
+    var vals = [];
+    cfg.chart.forEach(function (c) { vals.push(c[1], c[2]); });
+    cfg.levels.forEach(function (lv) { vals.push(lv[0]); });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    var pad = (hi - lo || 1) * 0.10;
+    lo -= pad; hi += pad;
+    var span = hi - lo;
+
+    function Y(p) { return py + ph - (p - lo) / span * ph; }
+
+    var svg = svgEl("svg", {
+      viewBox: "0 0 " + W + " " + H,
+      preserveAspectRatio: "xMidYMid meet",
+      role: "img",
+      "aria-label": "Gráfico de candles ilustrativo"
+    });
+
+    // grade
+    for (var g = 1; g <= 4; g++) {
+      var gy = py + ph * g / 5;
+      svg.appendChild(svgEl("line", {
+        x1: px, x2: px + pw, y1: gy, y2: gy,
+        stroke: C.grid, "stroke-width": 1
+      }));
+    }
+
+    // níveis
+    cfg.levels.forEach(function (lv) {
+      var ly = Y(lv[0]);
+      var col = C[lv[2]] || C.gold;
+      svg.appendChild(svgEl("line", {
+        x1: px, x2: px + pw, y1: ly, y2: ly,
+        stroke: col, "stroke-width": 1.8
+      }));
+      var label = svgEl("text", {
+        x: px + pw + 8, y: ly + 3.5,
+        fill: col, "font-family": "Consolas, 'JetBrains Mono', monospace",
+        "font-size": 10.5, "font-weight": 700, "letter-spacing": ".02em"
+      }, lv[1]);
+      svg.appendChild(label);
+    });
+
+    // candles
+    var n = cfg.chart.length;
+    var step = pw / n;
+    var bw = Math.min(step * 0.54, 15);
+    cfg.chart.forEach(function (c, i) {
+      var o = c[0], hiP = c[1], loP = c[2], cl = c[3];
+      var cx = px + step * (i + 0.5);
+      var up = cl >= o;
+      var col = up ? C.green : C.red;
+      var top = Y(Math.max(o, cl));
+      var bot = Y(Math.min(o, cl));
+      svg.appendChild(svgEl("line", {
+        x1: cx, x2: cx, y1: Y(hiP), y2: Y(loP),
+        stroke: col, "stroke-width": 1.5
+      }));
+      svg.appendChild(svgEl("rect", {
+        x: cx - bw / 2, y: top, width: bw,
+        height: Math.max(bot - top, 3.5), rx: 1.6, fill: col
+      }));
+    });
+
+    container.appendChild(svg);
+  }
+
+  document.querySelectorAll(".chart[data-chart]").forEach(function (el) {
+    drawChart(el, CHARTS[el.getAttribute("data-chart")]);
+  });
+
+  /* =========================================================
+     NAVEGAÇÃO
+     ========================================================= */
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var deck = document.getElementById("deck");
+  var curEl = document.getElementById("cur");
+  var barEl = document.getElementById("progressBar");
+  var prevBtn = document.getElementById("prev");
+  var nextBtn = document.getElementById("next");
+  var fsBtn = document.getElementById("fs");
+  var idx = 0;
+
+  document.getElementById("total").textContent = String(slides.length).padStart(2, "0");
+
+  function show(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    var changed = n !== idx || !slides[n].classList.contains("active");
+    for (var i = 0; i < slides.length; i++) slides[i].classList.toggle("active", i === n);
+    idx = n;
+    curEl.textContent = String(n + 1).padStart(2, "0");
+    barEl.style.width = ((n + 1) / slides.length * 100) + "%";
+    prevBtn.disabled = n === 0;
+    nextBtn.disabled = n === slides.length - 1;
+    if (changed) {
+      try { history.replaceState(null, "", "#slide-" + (n + 1)); } catch (e) {}
+    }
+  }
+
+  prevBtn.addEventListener("click", function () { show(idx - 1); });
+  nextBtn.addEventListener("click", function () { show(idx + 1); });
+
+  function toggleFs() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(function () {});
+    }
+  }
+  fsBtn.addEventListener("click", toggleFs);
+  document.addEventListener("fullscreenchange", function () {
+    fsBtn.textContent = document.fullscreenElement ? "✕" : "⛶";
+    fsBtn.title = document.fullscreenElement ? "Sair da tela cheia (F)" : "Tela cheia (F)";
+  });
+
+  window.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    switch (e.key) {
+      case "ArrowRight":
+      case "ArrowDown":
+      case "PageDown":
+      case " ":
+      case "Enter":
+        e.preventDefault(); show(idx + 1); break;
+      case "ArrowLeft":
+      case "ArrowUp":
+      case "PageUp":
+      case "Backspace":
+        e.preventDefault(); show(idx - 1); break;
+      case "Home":
+        e.preventDefault(); show(0); break;
+      case "End":
+        e.preventDefault(); show(slides.length - 1); break;
+      case "f":
+      case "F":
+        e.preventDefault(); toggleFs(); break;
+    }
+  });
+
+  // swipe em telas de toque
+  var tx = 0, ty = 0;
+  deck.addEventListener("touchstart", function (e) {
+    if (!e.touches || !e.touches.length) return;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  deck.addEventListener("touchend", function (e) {
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tx;
+    var dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) show(idx + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  // escala do palco 1280x720 para caber em qualquer tela
+  function fit() {
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    deck.style.transform = "scale(" + s + ")";
+  }
+  window.addEventListener("resize", fit);
+  window.addEventListener("orientationchange", fit);
+  fit();
+
+  // slide inicial via hash (#slide-3)
+  var m = /^#slide-(\d+)$/.exec(location.hash || "");
+  show(m ? parseInt(m[1], 10) - 1 : 0);
+})();
+</script>
+</body>
+</html>

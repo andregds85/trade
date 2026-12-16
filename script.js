@@ -648,7 +648,7 @@ function initNavSpy() {
     },
     { rootMargin: "-45% 0px -50% 0px" }
   );
-  ["operar", "videos", "indicadores", "mesa", "acoes", "win-wdo", "cicada"].forEach((id) => {
+  ["operar", "videos", "estrategia", "indicadores", "mesa", "acoes", "win-wdo", "cicada"].forEach((id) => {
     const sec = document.getElementById(id);
     if (sec) obs.observe(sec);
   });
