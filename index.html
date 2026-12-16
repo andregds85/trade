@@ -963,6 +963,87 @@
       </a>
     </div>
 
+    <h3 class="opening-sub">Como travar a quantidade em 1 contrato</h3>
+    <div class="lock-grid">
+      <article class="lock-card lock-green">
+        <span class="lock-num">1</span>
+        <h4>Trava na corretora <small>(a única que não dá para burlar)</small></h4>
+        <p>
+          Peça à mesa de risco da Clear/XP (ou da corretora que você usar) para
+          configurar no sistema de risco deles:
+        </p>
+        <ul class="lock-list">
+          <li>quantidade máxima por ordem = 1 contrato</li>
+          <li>posição máxima = 1 contrato</li>
+        </ul>
+        <p>
+          Isso é aplicado no servidor da corretora, antes de a ordem ir para a B3.
+          A B3 exige que as corretoras tenham risco pré-trade, então esse tipo de
+          limite existe — a questão é se a área de risco aceita configurar por
+          cliente. Fale com o atendimento/suporte da conta e peça explicitamente
+          "limite operacional de quantidade máxima por ordem e posição".
+        </p>
+        <p class="lock-alert">
+          <strong>Importante:</strong> a Clear costuma entregar a execução via
+          Profit Pro; o limite da corretora vale mesmo que você digite 10 no
+          ticket — a ordem é rejeitada.
+        </p>
+      </article>
+
+      <article class="lock-card lock-blue">
+        <span class="lock-num">2</span>
+        <h4>Gateway/API próprio <small>(se você automatiza ou aceita abrir mão da boleta manual)</small></h4>
+        <p>
+          Se a corretora oferecer API/FIX de negociação (XP/Clear, BTG, Genial,
+          Rico etc. têm canais distintos), você coloca um proxy/middleware entre
+          seu script e a corretora que rejeita qualquer <code>qty != 1</code>. Ex.:
+          um script com QuickFIX ou a API da corretora validando a quantidade
+          antes do envio.
+        </p>
+        <p>
+          No Profit, dá para pensar em Profit DLL (Nelogica) ou Tryd Robot: seu
+          código controla a quantidade enviada. Mas atenção: isso só trava as
+          ordens que passam pelo seu código; se você continuar apertando botão na
+          boleta manual do Profit, nada disso interfere.
+        </p>
+      </article>
+
+      <article class="lock-card lock-gold">
+        <span class="lock-num">3</span>
+        <h4>Plataforma alternativa com limite nativo</h4>
+        <p>
+          Se a corretora oferecer MetaTrader 5 (depende do broker), há limites de
+          volume configuráveis no servidor (volume máximo por ordem/posição) e
+          você pode usar um EA que bloqueie volumes &gt; 1. Mas, de novo, o corte
+          real é o limite configurado pela corretora no servidor, não o EA.
+        </p>
+        <p>
+          Ferramentas institucionais de EMS/OMS com risk gateway (TT, CQG,
+          FlexTrade etc.) existem, mas não são o caminho típico para conta retail
+          na Clear/B3.
+        </p>
+      </article>
+
+      <article class="lock-card lock-red">
+        <span class="lock-num">4</span>
+        <h4>Fora isso, disciplina + configuração</h4>
+        <p>
+          No Profit, o Gerenciamento de Risco com "máx. contratos por ordem = 1"
+          e "posição máxima = 1" resolve no dia a dia.
+        </p>
+        <p>
+          Se a corretora não aceitar a trava por quantidade, o combinado realista
+          é: limite de risco da corretora por exposição financeira (ex.: valor
+          máximo comprado/vendido) + configuração do Profit.
+        </p>
+        <p class="lock-alert lock-alert-muted">
+          Se você me disser qual corretora/plataforma está usando hoje (Clear com
+          Profit Pro?) e se aceita operar só por script/API ou quer continuar na
+          boleta manual, eu te digo qual desses caminhos é viável no seu caso.
+        </p>
+      </article>
+    </div>
+
     <div class="video-grid" id="profitGrid"></div>
     <p class="empty" id="profitEmpty" hidden>Nenhum vídeo nessa seção ainda.</p>
   </section>
