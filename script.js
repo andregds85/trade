@@ -630,6 +630,83 @@ function renderIndicators() {
 
 indSearch.addEventListener("input", renderIndicators);
 
+/* =========================================================
+   MENU — hambúrguer no mobile + dropdowns por clique/toque
+   ========================================================= */
+function initMenu() {
+  const nav = document.getElementById("mainNav");
+  const toggle = document.getElementById("navToggle");
+  if (!nav || !toggle) return;
+
+  const mobile = window.matchMedia("(max-width: 760px)");
+  const dropdowns = [...nav.querySelectorAll(".nav-dropdown")];
+
+  function setMenu(open) {
+    nav.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+  }
+
+  function closeDropdown(d) {
+    d.classList.remove("open");
+    const btn = d.querySelector(".nav-dd-toggle");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
+  function closeDropdowns(except) {
+    dropdowns.forEach((d) => { if (d !== except) closeDropdown(d); });
+  }
+
+  toggle.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+
+  dropdowns.forEach((d) => {
+    const btn = d.querySelector(".nav-dd-toggle");
+    if (!btn) return;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const wasOpen = d.classList.contains("open");
+      closeDropdowns(d);
+      d.classList.toggle("open", !wasOpen);
+      btn.setAttribute("aria-expanded", String(!wasOpen));
+      // no desktop, solta o foco para o :focus-within não manter o menu aberto ao fechar
+      if (wasOpen && !mobile.matches) btn.blur();
+    });
+    // não deixa dois dropdowns abertos ao mesmo tempo
+    d.addEventListener("mouseenter", () => closeDropdowns(d));
+  });
+
+  // Fecha o menu mobile ao escolher qualquer item de navegação
+  nav.addEventListener("click", (e) => {
+    const link = e.target.closest("a[href]");
+    if (!link) return;
+    const dd = link.closest(".nav-dropdown");
+    if (dd) closeDropdown(dd);
+    if (mobile.matches) setMenu(false);
+  });
+
+  // Clique fora fecha dropdowns (e o menu mobile)
+  document.addEventListener("click", (e) => {
+    if (nav.contains(e.target) || toggle.contains(e.target)) return;
+    closeDropdowns();
+    if (nav.classList.contains("open")) setMenu(false);
+  });
+
+  // Esc fecha tudo e devolve o foco ao botão
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    closeDropdowns();
+    if (nav.classList.contains("open")) {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
+
+  // Ao voltar para o desktop, limpa o estado mobile
+  const onChange = () => { if (!mobile.matches) setMenu(false); };
+  if (mobile.addEventListener) mobile.addEventListener("change", onChange);
+  else if (mobile.addListener) mobile.addListener(onChange);
+}
+
 /* Destaque do item do menu conforme a seção visível */
 function initNavSpy() {
   const links = [...document.querySelectorAll(".nav-link")].filter((a) => {
@@ -1283,6 +1360,7 @@ renderAcaoFilters();
 renderLetterBar();
 renderAcoes();
 initNavSpy();
+initMenu();
 initOperarWidgets();
 initFeature();
 buildCandles();
