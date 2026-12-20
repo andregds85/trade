@@ -127,6 +127,16 @@ img, video { max-width: 100%; }
 }
 .nav-dd-soon:hover { color: #5f6b80; background: none; }
 
+/* dropdown com link direto + botão que abre o submenu (ex.: Estratégia) */
+.nav-dd-split > .nav-link { padding-right: 3px; border-radius: 999px 0 0 999px; }
+.nav-dd-split > .nav-dd-caret-btn {
+  padding: 8px 12px 8px 3px;
+  border-radius: 0 999px 999px 0;
+}
+.nav-dd-split > .nav-dd-caret-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+/* item ativo pinta o conjunto inteiro (link + seta) */
+.nav-dd-split:has(> .nav-link.active) > .nav-dd-caret-btn { color: #04120c; background: var(--green); }
+
 /* linha 2: marquee */
 .ticker {
   overflow: hidden;
@@ -1438,4 +1448,21 @@ img, video { max-width: 100%; }
   }
   .nav-dropdown.open .nav-dd-menu { display: flex; }
   .nav .nav-dd-item { padding: 11px 14px; font-size: 14px; white-space: normal; }
+
+  /* item com link direto + caret: link à esquerda, seta à direita, submenu embaixo */
+  .nav-dropdown.nav-dd-split {
+    flex-direction: row; align-items: center; flex-wrap: wrap;
+  }
+  .nav-dropdown.nav-dd-split > .nav-link {
+    flex: 1 1 auto; width: auto;
+    padding: 13px 4px 13px 14px;
+    border-radius: 12px 0 0 12px;
+  }
+  .nav-dropdown.nav-dd-split > .nav-dd-caret-btn {
+    flex: 0 0 auto; width: 46px;
+    justify-content: center;
+    padding: 13px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .nav-dropdown.nav-dd-split > .nav-dd-menu { flex: 1 1 100%; }
 }

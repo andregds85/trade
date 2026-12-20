@@ -36,7 +36,21 @@
       <nav class="nav" id="mainNav" aria-label="Menu principal">
         <a href="#operar" class="nav-link active">Operar</a>
         <a href="#videos" class="nav-link">Vídeos</a>
-        <a href="#estrategia" class="nav-link">Estratégia</a>
+        <div class="nav-dropdown nav-dd-split">
+          <a href="#estrategia" class="nav-link">Estratégia</a>
+          <button
+            class="nav-link nav-dd-toggle nav-dd-caret-btn"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-label="Abrir submenu Estratégia"
+          >
+            <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="#estrategia" class="nav-dd-item">Rompimento</a>
+          </div>
+        </div>
         <a href="#indicadores" class="nav-link">Indicadores</a>
         <a href="#mesa" class="nav-link">Mesa</a>
         <a href="#acoes" class="nav-link">Ações</a>
