@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operar Rompimento — Rompimento da vela anterior | TradeVault</title>
+  <meta
+    name="description"
+    content="Como operar o rompimento da máxima e da mínima da vela anterior: gatilho, stop, alvo e a lista de ações com melhor combinação de liquidez e amplitude."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* =========================================================
+       OPERAR ROMPIMENTO — página da estratégia
+       ========================================================= */
+    .or-hero {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 56px 26px 30px;
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 42px;
+      align-items: center;
+    }
+    .or-kicker {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+    .or-title {
+      font-size: clamp(34px, 4.4vw, 52px);
+      line-height: 1.04;
+      letter-spacing: -1.4px;
+      font-weight: 800;
+      margin-top: 14px;
+    }
+    .or-title em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--green), var(--blue) 70%, var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .or-lead {
+      color: var(--muted);
+      font-size: 16.5px;
+      line-height: 1.65;
+      margin-top: 18px;
+      max-width: 560px;
+    }
+    .or-lead strong { color: var(--txt); }
+
+    .or-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .or-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .or-badge b { color: var(--gold); }
+
+    .or-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+
+    .or-chart-card {
+      background:
+        radial-gradient(560px 220px at 20% 0%, rgba(0, 229, 138, 0.1), transparent 70%),
+        linear-gradient(180deg, var(--card-2), var(--card));
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 16px 16px 8px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .or-chart-card svg { width: 100%; height: auto; display: block; }
+    .or-chart-cap {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.5px;
+      color: #5f6b80;
+      padding: 8px 6px 4px;
+    }
+
+    .or-grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .or-card {
+      --accent: var(--green);
+      position: relative;
+      padding: 22px 22px 20px;
+      background:
+        radial-gradient(420px 180px at 0% 0%, rgba(255, 255, 255, 0.04), transparent 70%),
+        linear-gradient(180deg, var(--card-2), var(--card));
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      animation: fadeUp 0.45s ease both;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .or-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+    }
+    .or-card.blue { --accent: var(--blue); }
+    .or-card.gold { --accent: var(--gold); }
+    .or-card .or-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+    }
+    .or-card h3 { font-size: 17px; letter-spacing: -0.3px; margin-top: 6px; }
+    .or-card p {
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.62;
+      margin-top: 8px;
+    }
+
+    .or-sides {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .or-side {
+      --accent: var(--green);
+      padding: 22px 24px;
+      background:
+        radial-gradient(520px 200px at 0% 0%, rgba(255, 255, 255, 0.04), transparent 70%),
+        linear-gradient(180deg, var(--card-2), var(--card));
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      animation: fadeUp 0.45s ease both;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .or-side:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+    }
+    .or-side.down { --accent: var(--red); }
+    .or-side-head { display: flex; align-items: center; gap: 12px; }
+    .or-side-head .ico {
+      flex: 0 0 auto;
+      width: 42px; height: 42px;
+      display: grid; place-items: center;
+      font-size: 19px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+    }
+    .or-side h3 { font-size: 18px; letter-spacing: -0.4px; margin-top: 3px; }
+    .or-side .or-tagline {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .or-side ul {
+      list-style: none;
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .or-side li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .or-side li::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0.55em;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.85;
+    }
+    .or-side li b { color: var(--txt); font-weight: 600; }
+
+    .or-quote {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0 0 22px;
+      padding: 20px 22px;
+      background: linear-gradient(120deg, rgba(0, 229, 138, 0.1), rgba(77, 155, 255, 0.06));
+      border: 1px solid rgba(0, 229, 138, 0.28);
+      border-radius: 16px;
+    }
+    .or-quote p { font-size: 16px; line-height: 1.6; color: var(--txt); }
+    .or-quote span {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+
+    .or-tick-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .or-tick {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px 15px;
+      background: linear-gradient(180deg, var(--card-2), var(--card));
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      animation: fadeUp 0.35s ease both;
+    }
+    .or-tick:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 229, 138, 0.45);
+      background: linear-gradient(180deg, #16213a, var(--card));
+    }
+    .or-tick-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .or-tick-sym {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--gold);
+    }
+    .or-tick-go { color: #55637a; font-size: 14px; transition: 0.18s; }
+    .or-tick:hover .or-tick-go { color: var(--green); transform: translate(2px, -2px); }
+    .or-tick-name { font-size: 12.5px; color: var(--muted); }
+    .or-tick-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+    .or-tag {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+    .or-tag.liq {
+      color: var(--blue);
+      border-color: rgba(77, 155, 255, 0.4);
+      background: rgba(77, 155, 255, 0.1);
+    }
+    .or-tag.amp {
+      color: var(--gold);
+      border-color: rgba(255, 206, 77, 0.4);
+      background: rgba(255, 206, 77, 0.1);
+    }
+
+    .or-check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .or-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--txt);
+      transition: border-color 0.2s ease;
+    }
+    .or-check:hover { border-color: rgba(0, 229, 138, 0.35); }
+    .or-check .box {
+      flex: 0 0 auto;
+      width: 16px; height: 16px;
+      margin-top: 2px;
+      border: 1.5px solid #2a3a52;
+      border-radius: 5px;
+    }
+    .or-check b { color: var(--txt); }
+
+    .or-back {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .nav-dd-item[aria-current="page"] {
+      color: var(--green);
+      background: rgba(0, 229, 138, 0.1);
+    }
+    .nav-dd-item[aria-current="page"]:hover { color: #04120c; background: var(--green); }
+
+    .ticker-track b { color: var(--gold); }
+
+    @media (max-width: 1080px) {
+      .or-hero { grid-template-columns: 1fr; gap: 30px; padding-top: 44px; }
+      .or-chart-card { max-width: 660px; }
+      .or-tick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+      .or-grid3 { grid-template-columns: 1fr; }
+      .or-sides { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .or-hero { padding: 36px 16px 20px; }
+      .or-tick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .or-check-grid { grid-template-columns: 1fr; }
+      .or-chart-card { padding: 10px 10px 4px; }
+    }
+    @media (max-width: 460px) {
+      .or-tick-grid { grid-template-columns: 1fr; }
+      .or-side { padding: 20px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .or-card, .or-side, .or-tick { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== BARRA SUPERIOR ===== -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">▲</span>
+        <span class="brand-name">TRADE<em>VAULT</em></span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        type="button"
+        aria-label="Abrir menu"
+        aria-controls="mainNav"
+        aria-expanded="false"
+      >
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="nav" id="mainNav" aria-label="Menu principal">
+        <a href="index.html#operar" class="nav-link">Operar</a>
+        <a href="index.html#videos" class="nav-link">Vídeos</a>
+        <div class="nav-dropdown nav-dd-split">
+          <a href="index.html#estrategia" class="nav-link">Estratégia</a>
+          <button
+            class="nav-link nav-dd-toggle nav-dd-caret-btn"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-label="Abrir submenu Estratégia"
+          >
+            <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="index.html#estrategia" class="nav-dd-item">Rompimento</a>
+            <a href="operar-rompimento.html" class="nav-dd-item" aria-current="page">Operar Rompimento</a>
+          </div>
+        </div>
+        <a href="index.html#indicadores" class="nav-link">Indicadores</a>
+        <a href="index.html#mesa" class="nav-link">Mesa</a>
+        <a href="index.html#acoes" class="nav-link">Ações</a>
+        <a href="index.html#win-wdo" class="nav-link">WIN/WDO</a>
+        <a href="index.html#cicada" class="nav-link">Cicada</a>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+            IA <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="https://cortextradings.com/home/" class="nav-dd-item" target="_blank" rel="noopener">Cortex ↗</a>
+            <a href="https://vortextradeia.com/" class="nav-dd-item" target="_blank" rel="noopener">Vortex ↗</a>
+            <a href="https://ejvds.xyz/" class="nav-dd-item" target="_blank" rel="noopener">StockInsight AI ↗</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+            Plataforma <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="tradingview.html" class="nav-dd-item" target="_blank" rel="noopener">TradingView ↗</a>
+            <a href="https://sociedadedogain.com.br/" class="nav-dd-item" target="_blank" rel="noopener">Sociedade ↗</a>
+            <a href="https://finviz.com/" class="nav-dd-item" target="_blank" rel="noopener">Finviz ↗</a>
+            <a href="index.html#profit" class="nav-dd-item">Profit</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+            Robô <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="https://smarttbot.com/" class="nav-dd-item" target="_blank" rel="noopener">SmarttBot ↗</a>
+            <a href="https://www.ontick.com.br/" class="nav-dd-item" target="_blank" rel="noopener">OnTick ↗</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span><b>PETR4</b> Petrobras</span>
+        <span><b>VALE3</b> Vale</span>
+        <span><b>BBDC4</b> Bradesco</span>
+        <span><b>BBAS3</b> Banco do Brasil</span>
+        <span><b>BPAC11</b> BTG Pactual</span>
+        <span><b>B3SA3</b> B3</span>
+        <span><b>PRIO3</b> PRIO</span>
+        <span><b>VBBR3</b> Vibra Energia</span>
+        <span><b>RENT3</b> Localiza</span>
+        <span><b>MGLU3</b> Magazine Luiza</span>
+        <span><b>PETR4</b> Petrobras</span>
+        <span><b>VALE3</b> Vale</span>
+        <span><b>BBDC4</b> Bradesco</span>
+        <span><b>BBAS3</b> Banco do Brasil</span>
+        <span><b>BPAC11</b> BTG Pactual</span>
+        <span><b>B3SA3</b> B3</span>
+        <span><b>PRIO3</b> PRIO</span>
+        <span><b>VBBR3</b> Vibra Energia</span>
+        <span><b>RENT3</b> Localiza</span>
+        <span><b>MGLU3</b> Magazine Luiza</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="or-hero">
+    <div>
+      <p class="or-kicker">Estratégia · Rompimento</p>
+      <h1 class="or-title">Operar <em>Rompimento</em><br />da vela anterior</h1>
+      <p class="or-lead">
+        A vela anterior desenha dois níveis no gráfico: a <strong>máxima</strong> e a
+        <strong>mínima</strong>. Quando o preço fecha fora deles, o rompimento está dado — e o
+        stop fica do outro lado da mesma vela. O gatilho é <strong>fechamento</strong>, não pavio.
+      </p>
+
+      <div class="or-badges">
+        <span class="or-badge"><b>1</b> vela de referência</span>
+        <span class="or-badge"><b>2</b> níveis por pregão</span>
+        <span class="or-badge"><b>1%</b> de risco por trade</span>
+        <span class="or-badge"><b>1 : 1,5</b> risco-retorno mínimo</span>
+      </div>
+
+      <div class="or-actions">
+        <a class="btn btn-primary" href="#lista">Ver os 10 ativos</a>
+        <a class="btn btn-ghost" href="#setup">Como operar</a>
+      </div>
+    </div>
+
+    <div class="or-chart-card">
+      <svg viewBox="0 0 680 400" role="img" aria-label="Gráfico ilustrando o rompimento da máxima da vela anterior, com níveis, stop e continuação">
+        <defs>
+          <linearGradient id="orGlow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#00e58a" stop-opacity="0.16" />
+            <stop offset="1" stop-color="#00e58a" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+
+        <!-- grade -->
+        <g stroke="rgba(255,255,255,.06)" stroke-width="1">
+          <line x1="28" y1="80" x2="522" y2="80" />
+          <line x1="28" y1="140" x2="522" y2="140" />
+          <line x1="28" y1="200" x2="522" y2="200" />
+          <line x1="28" y1="260" x2="522" y2="260" />
+          <line x1="28" y1="320" x2="522" y2="320" />
+          <line x1="28" y1="380" x2="522" y2="380" />
+        </g>
+
+        <!-- zona da vela anterior -->
+        <rect x="190" y="140" width="36" height="132" rx="6"
+              fill="rgba(255,206,77,.05)" stroke="#ffce4d" stroke-opacity=".55"
+              stroke-dasharray="4 4" />
+
+        <!-- níveis -->
+        <line x1="28" y1="150" x2="522" y2="150" stroke="#ffce4d" stroke-dasharray="6 5" stroke-width="1.5" />
+        <line x1="28" y1="222" x2="522" y2="222" stroke="#8a97ad" stroke-dasharray="3 5" stroke-width="1.2" />
+        <line x1="28" y1="258" x2="522" y2="258" stroke="#ff4d6d" stroke-dasharray="6 5" stroke-width="1.5" />
+
+        <!-- candles -->
+        <g stroke-linecap="round">
+          <!-- 1 -->
+          <line x1="56" y1="198" x2="56" y2="224" stroke="#00e58a" stroke-width="2" />
+          <rect x="49" y="202" width="14" height="10" rx="2" fill="#00e58a" />
+          <!-- 2 -->
+          <line x1="94" y1="188" x2="94" y2="210" stroke="#00e58a" stroke-width="2" />
+          <rect x="87" y="194" width="14" height="8" rx="2" fill="#00e58a" />
+          <!-- 3 -->
+          <line x1="132" y1="176" x2="132" y2="202" stroke="#ff4d6d" stroke-width="2" />
+          <rect x="125" y="194" width="14" height="4" rx="2" fill="#ff4d6d" />
+          <!-- 4 -->
+          <line x1="170" y1="186" x2="170" y2="212" stroke="#00e58a" stroke-width="2" />
+          <rect x="163" y="192" width="14" height="6" rx="2" fill="#00e58a" />
+          <!-- 5 — vela anterior -->
+          <line x1="208" y1="150" x2="208" y2="258" stroke="#ff4d6d" stroke-width="2" />
+          <rect x="201" y="192" width="14" height="36" rx="2" fill="#ff4d6d" />
+          <!-- 6 -->
+          <line x1="246" y1="218" x2="246" y2="238" stroke="#00e58a" stroke-width="2" />
+          <rect x="239" y="224" width="14" height="4" rx="2" fill="#00e58a" />
+          <!-- 7 -->
+          <line x1="284" y1="204" x2="284" y2="232" stroke="#00e58a" stroke-width="2" />
+          <rect x="277" y="210" width="14" height="14" rx="2" fill="#00e58a" />
+          <!-- 8 — rompimento -->
+          <line x1="322" y1="126" x2="322" y2="214" stroke="#00e58a" stroke-width="2" />
+          <rect x="315" y="136" width="14" height="74" rx="2" fill="#00e58a" />
+          <!-- 9 -->
+          <line x1="360" y1="114" x2="360" y2="144" stroke="#00e58a" stroke-width="2" />
+          <rect x="353" y="120" width="14" height="16" rx="2" fill="#00e58a" />
+          <!-- 10 -->
+          <line x1="398" y1="102" x2="398" y2="130" stroke="#00e58a" stroke-width="2" />
+          <rect x="391" y="108" width="14" height="12" rx="2" fill="#00e58a" />
+          <!-- 11 -->
+          <line x1="436" y1="92" x2="436" y2="118" stroke="#00e58a" stroke-width="2" />
+          <rect x="429" y="100" width="14" height="8" rx="2" fill="#00e58a" />
+          <!-- 12 -->
+          <line x1="474" y1="84" x2="474" y2="110" stroke="#00e58a" stroke-width="2" />
+          <rect x="467" y="90" width="14" height="10" rx="2" fill="#00e58a" />
+        </g>
+
+        <!-- marcação do gatilho -->
+        <polygon points="322,104 316,116 328,116" fill="#00e58a" />
+        <text x="322" y="96" text-anchor="middle" fill="#00e58a"
+              font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">COMPRA</text>
+
+        <!-- rótulos dos níveis -->
+        <text x="532" y="147" fill="#ffce4d"
+              font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700">MÁXIMA</text>
+        <text x="532" y="161" fill="#8a97ad"
+              font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">compra acima</text>
+
+        <text x="532" y="219" fill="#8a97ad"
+              font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">STOP</text>
+        <text x="532" y="233" fill="#5f6b80"
+              font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">proteção</text>
+
+        <text x="532" y="255" fill="#ff4d6d"
+              font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700">MÍNIMA</text>
+        <text x="532" y="269" fill="#8a97ad"
+              font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">venda abaixo</text>
+
+        <text x="208" y="292" text-anchor="middle" fill="#ffce4d"
+              font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">VELA ANTERIOR</text>
+
+        <text x="28" y="392" fill="#5f6b80"
+              font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">NÍVEL = MÁXIMA / MÍNIMA DA VELA ANTERIOR · GATILHO = FECHAMENTO FORA DO NÍVEL</text>
+      </svg>
+      <div class="or-chart-cap">
+        <span>EXEMPLO DE COMPRA NO ROMPIMENTO</span>
+        <span>STOP DO OUTRO LADO · ALVO 1,5×</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== COMO FUNCIONA ===== -->
+  <section class="section" id="conceito">
+    <div class="section-head">
+      <div>
+        <h2 class="title">Como o setup funciona</h2>
+        <p class="sub-title">Três regras simples que valem para compra e para venda.</p>
+      </div>
+      <div class="tools">
+        <span class="count-line" style="margin: 0"><b>3</b> regras</span>
+      </div>
+    </div>
+
+    <div class="or-grid3">
+      <article class="or-card">
+        <span class="or-num">01 · NÍVEL</span>
+        <h3>Marque a vela anterior</h3>
+        <p>
+          A máxima da vela anterior é a resistência do momento; a mínima é o suporte.
+          Use o tempo gráfico que você opera (5, 15 ou 60 minutos) e mantenha o mesmo
+          até o fim do pregão — trocar de tempo no meio do trade é trocar de estratégia.
+        </p>
+      </article>
+
+      <article class="or-card blue">
+        <span class="or-num">02 · GATILHO</span>
+        <h3>Fechamento fora do nível</h3>
+        <p>
+          Compra quando o candle <b>fecha</b> acima da máxima anterior; venda quando
+          <b>fecha</b> abaixo da mínima anterior. Pavio que fura o nível e volta para
+          dentro é liquidez sendo capturada, não rompimento.
+        </p>
+      </article>
+
+      <article class="or-card gold">
+        <span class="or-num">03 · INVALIDAÇÃO</span>
+        <h3>Voltou para dentro, acabou</h3>
+        <p>
+          Se o preço retorna para o range da vela anterior, o rompimento falhou. Saia,
+          não aumente a posição e espere o próximo sinal. Duas tentativas perdidas no
+          mesmo ativo encerram o dia.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== SETUP COMPRA / VENDA ===== -->
+  <section class="section" id="setup">
+    <div class="section-head">
+      <div>
+        <h2 class="title">Os dois lados do rompimento</h2>
+        <p class="sub-title">Mesma disciplina, direções opostas: nível, gatilho, stop e alvo definidos antes de entrar.</p>
+      </div>
+      <div class="tools">
+        <span class="count-line" style="margin: 0"><b>2</b> lados</span>
+      </div>
+    </div>
+
+    <div class="or-sides">
+      <article class="or-side up">
+        <div class="or-side-head">
+          <span class="ico">📈</span>
+          <div>
+            <span class="or-tagline">Compra</span>
+            <h3>Rompimento da máxima</h3>
+          </div>
+        </div>
+        <ul>
+          <li><b>Nível:</b> máxima da vela anterior.</li>
+          <li><b>Gatilho:</b> candle fecha acima da máxima, com volume acima da média.</li>
+          <li><b>Entrada:</b> no fechamento do candle ou no retest da máxima rompida.</li>
+          <li><b>Stop:</b> abaixo da mínima do candle de rompimento.</li>
+          <li><b>Alvo:</b> 1,5× a 2× o risco, com parcial em 1× o risco.</li>
+          <li><b>Descarte:</b> stop muito largo (nível distante do preço) inviabiliza o risco-retorno.</li>
+        </ul>
+      </article>
+
+      <article class="or-side down">
+        <div class="or-side-head">
+          <span class="ico">📉</span>
+          <div>
+            <span class="or-tagline">Venda</span>
+            <h3>Rompimento da mínima</h3>
+          </div>
+        </div>
+        <ul>
+          <li><b>Nível:</b> mínima da vela anterior.</li>
+          <li><b>Gatilho:</b> candle fecha abaixo da mínima, com volume acima da média.</li>
+          <li><b>Entrada:</b> no fechamento do candle ou no retest da mínima rompida.</li>
+          <li><b>Stop:</b> acima da máxima do candle de rompimento.</li>
+          <li><b>Alvo:</b> 1,5× a 2× o risco, com parcial em 1× o risco.</li>
+          <li><b>Descarte:</b> sem volume, a mínima rompida vira fundo duplo esperando o retorno.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== FILTROS ===== -->
+  <section class="section" id="filtros">
+    <div class="section-head">
+      <div>
+        <h2 class="title">Quando o rompimento vale a pena</h2>
+        <p class="sub-title">O mesmo setup funciona ou falha dependendo do contexto. Cheque antes de clicar.</p>
+      </div>
+    </div>
+
+    <ol class="opening-steps">
+      <li>
+        <span class="step-time">Volume</span>
+        <span class="step-text"><b>Candle de rompimento acima da média.</b> Sem volume, a quebra é armadilha.</span>
+      </li>
+      <li>
+        <span class="step-time">Horário</span>
+        <span class="step-text"><b>09:15–10:30 e 15:00–17:00.</b> Evite o almoço (11:30–13:30), quando o mercado esfria e o rompimento perde qualidade.</span>
+      </li>
+      <li>
+        <span class="step-time">Tendência</span>
+        <span class="step-text"><b>A favor da tendência do dia</b> o rompimento tem mais continuidade do que contra ela.</span>
+      </li>
+      <li>
+        <span class="step-time">Contexto</span>
+        <span class="step-text"><b>Ibovespa, petróleo, minério e dólar.</b> Rompimento contra o exterior e contra o índice tem menos fôlego.</span>
+      </li>
+      <li>
+        <span class="step-time">Notícia</span>
+        <span class="step-text"><b>Payroll e CPI às 8:30 de Nova York (10:30 em Brasília).</b> O dado fura qualquer nível — espere sair antes de operar.</span>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ===== LISTA DE ATIVOS ===== -->
+  <section class="section" id="lista">
+    <div class="section-head">
+      <div>
+        <h2 class="title">A lista: liquidez + amplitude</h2>
+        <p class="sub-title">Os nomes que combinam volume para entrar e sair com facilidade com amplitude para o rompimento render.</p>
+      </div>
+      <div class="tools">
+        <span class="count-line" style="margin: 0"><b>10</b> ativos</span>
+      </div>
+    </div>
+
+    <div class="or-quote">
+      <p>
+        “Para a sua estratégia de rompimento da máxima/mínima da vela anterior, os nomes
+        com melhor combinação de liquidez + amplitude são:”
+      </p>
+      <span>PETR4 · VALE3 · BBDC4 · BBAS3 · BPAC11 · B3SA3 · PRIO3 · VBBR3 · RENT3 · MGLU3</span>
+    </div>
+
+    <div class="or-tick-grid">
+      <a class="or-tick" href="https://br.tradingview.com/symbols/BMFBOVESPA-PETR4/" target="_blank" rel="noopener noreferrer">
+        <span class="or-tick-head"><span class="or-tick-sym">PETR4</span><span class="or-tick-go">↗</span></span>
+        <span class="or-tick-name">Petrobras</span>
+        <span class="or-tick-tags"><span class="or-tag liq">liquidez alta</span><span class="or-tag amp">amplitude alta</span></span>
+      </a>
+
+      <a class="or-tick" href="https://br.tradingview.com/symbols/BMFBOVESPA-VALE3/" target="_blank" rel="noopener noreferrer">
+        <span class="or-tick-head"><span class="or-tick-sym">VALE3</span><span class="or-tick-go">↗</span></span>
+        <span class="or-tick-name">Vale</span>
+        <span class="or-tick-tags"><span class="or-tag liq">liquidez alta</span><span class="or-tag amp">amplitude alta</span></span>
+      </a>
+
+      <a class="or-tick" href="https://br.tradingview.com/symbols/BMFBOVESPA-BBDC4/" target="_blank" rel="noopener noreferrer">
+        <span class="or-tick-head"><span class="or-tick-sym">BBDC4</span><span class="or-tick-go">↗</span></span>
+        <span class="or-tick-name">Bradesco</span>
+        <span class="or-tick-tags"><span class="or-tag liq">liquidez alta</span><span class="or-tag amp">amplitude boa</span></span>
+      </a>
+
+      <a class="or-tick" href="https://br.tradingview.com/symbols/BMFBOVESPA-BBAS3/" target="_blank" rel="noopener noreferrer">
+        <span class="or-tick-head"><span class="or-tick-sym">BBAS3</span><span class="or-tick-go">↗</span></span>
+        <span class="or-tick-name">Banco do Brasil</span>
+        <span class="or-tick-tags"><span class="or-tag liq">liquidez alta</span><span class="or-tag amp">amplitude alta</span></span>
+      </a>
+
+      <a class="or-tick" href="https://br.tradingview.com/symbols/BMFBOVESPA-BPAC11/" target="_blank" rel="noopener noreferrer">
+        <span class="or-tick-head"><span class="or-tick-sym">BPAC11</span><span class="or-tick-go">↗</span></span>
+        <span class="or-tick-name">BTG Pactual</span>
+        <span class="or-tick-tags"><span class="or-tag liq">liquidez alta</span><span class="or-tag amp">amplitude boa</span></span>
+      </a>
+
+      <a class="or-tick" href="https://br.tradingview.com/symbols/BMFBOVESPA-B3SA3/" target="_blank" rel="noopener noreferrer">
+        <span class="or-tick-head"><span class="or-tick-sym">B3SA3</span><span class="or-tick-go">↗</span></span>
+        <span class="or-tick-name">B3</span>
+        <span class="or-tick-tags"><span class="or-tag liq">liquidez alta</span><span class="or-tag amp">amplitude boa</span></span>
+      </a>
+
+      <a class="or-tick" href="https://br.tradingview.com/symbols/BMFBOVESPA-PRIO3/" target="_blank" rel="noopener noreferrer">
+        <span class="or-tick-head"><span class="or-tick-sym">PRIO3</span><span class="or-tick-go">↗</span></span>
+        <span class="or-tick-name">PRIO</span>
+        <span class="or-tick-tags"><span class="or-tag liq">liquidez boa</span><span class="or-tag amp">amplitude alta</span></span>
+      </a>
+
+      <a class="or-tick" href="https://br.tradingview.com/symbols/BMFBOVESPA-VBBR3/" target="_blank" rel="noopener noreferrer">
+        <span class="or-tick-head"><span class="or-tick-sym">VBBR3</span><span class="or-tick-go">↗</span></span>
+        <span class="or-tick-name">Vibra Energia</span>
+        <span class="or-tick-tags"><span class="or-tag liq">liquidez boa</span><span class="or-tag amp">amplitude alta</span></span>
+      </a>
+
+      <a class="or-tick" href="https://br.tradingview.com/symbols/BMFBOVESPA-RENT3/" target="_blank" rel="noopener noreferrer">
+        <span class="or-tick-head"><span class="or-tick-sym">RENT3</span><span class="or-tick-go">↗</span></span>
+        <span class="or-tick-name">Localiza</span>
+        <span class="or-tick-tags"><span class="or-tag liq">liquidez alta</span><span class="or-tag amp">amplitude boa</span></span>
+      </a>
+
+      <a class="or-tick" href="https://br.tradingview.com/symbols/BMFBOVESPA-MGLU3/" target="_blank" rel="noopener noreferrer">
+        <span class="or-tick-head"><span class="or-tick-sym">MGLU3</span><span class="or-tick-go">↗</span></span>
+        <span class="or-tick-name">Magazine Luiza</span>
+        <span class="or-tick-tags"><span class="or-tag liq">liquidez alta</span><span class="or-tag amp">amplitude muito alta</span></span>
+      </a>
+    </div>
+
+    <h3 class="opening-sub">Por que cada um está na lista</h3>
+    <div class="table-wrap">
+      <table class="asset-table">
+        <thead>
+          <tr>
+            <th>Ativo</th>
+            <th>Empresa</th>
+            <th>Liquidez</th>
+            <th>Amplitude</th>
+            <th>O que observar no rompimento</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://br.tradingview.com/symbols/BMFBOVESPA-PETR4/" target="_blank" rel="noopener noreferrer">PETR4 ↗</a></td>
+            <td>Petrobras</td>
+            <td><span class="imp up">alta</span></td>
+            <td><span class="imp up">alta</span></td>
+            <td>Petróleo e câmbio: rompimento contra o WTI tem menos fôlego.</td>
+          </tr>
+          <tr>
+            <td><a href="https://br.tradingview.com/symbols/BMFBOVESPA-VALE3/" target="_blank" rel="noopener noreferrer">VALE3 ↗</a></td>
+            <td>Vale</td>
+            <td><span class="imp up">alta</span></td>
+            <td><span class="imp up">alta</span></td>
+            <td>Minério e China: confirme o contexto antes de comprar a quebra.</td>
+          </tr>
+          <tr>
+            <td><a href="https://br.tradingview.com/symbols/BMFBOVESPA-BBDC4/" target="_blank" rel="noopener noreferrer">BBDC4 ↗</a></td>
+            <td>Bradesco</td>
+            <td><span class="imp up">alta</span></td>
+            <td><span class="imp up">boa</span></td>
+            <td>Juros futuros e humor do Ibovespa puxam o setor bancário.</td>
+          </tr>
+          <tr>
+            <td><a href="https://br.tradingview.com/symbols/BMFBOVESPA-BBAS3/" target="_blank" rel="noopener noreferrer">BBAS3 ↗</a></td>
+            <td>Banco do Brasil</td>
+            <td><span class="imp up">alta</span></td>
+            <td><span class="imp up">alta</span></td>
+            <td>Costuma abrir com gap: espere o primeiro range antes de operar.</td>
+          </tr>
+          <tr>
+            <td><a href="https://br.tradingview.com/symbols/BMFBOVESPA-BPAC11/" target="_blank" rel="noopener noreferrer">BPAC11 ↗</a></td>
+            <td>BTG Pactual</td>
+            <td><span class="imp up">alta</span></td>
+            <td><span class="imp up">boa</span></td>
+            <td>Unit líquida: movimento firme em dias de fluxo comprador.</td>
+          </tr>
+          <tr>
+            <td><a href="https://br.tradingview.com/symbols/BMFBOVESPA-B3SA3/" target="_blank" rel="noopener noreferrer">B3SA3 ↗</a></td>
+            <td>B3</td>
+            <td><span class="imp up">alta</span></td>
+            <td><span class="imp up">boa</span></td>
+            <td>Volume do mercado: dias fracos na bolsa reduzem a amplitude.</td>
+          </tr>
+          <tr>
+            <td><a href="https://br.tradingview.com/symbols/BMFBOVESPA-PRIO3/" target="_blank" rel="noopener noreferrer">PRIO3 ↗</a></td>
+            <td>PRIO</td>
+            <td><span class="imp up">boa</span></td>
+            <td><span class="imp up">alta</span></td>
+            <td>Petróleo junior: stop mais largo e posição menor.</td>
+          </tr>
+          <tr>
+            <td><a href="https://br.tradingview.com/symbols/BMFBOVESPA-VBBR3/" target="_blank" rel="noopener noreferrer">VBBR3 ↗</a></td>
+            <td>Vibra Energia</td>
+            <td><span class="imp up">boa</span></td>
+            <td><span class="imp up">alta</span></td>
+            <td>Combustíveis: acompanha petróleo e fluxo de distribuição.</td>
+          </tr>
+          <tr>
+            <td><a href="https://br.tradingview.com/symbols/BMFBOVESPA-RENT3/" target="_blank" rel="noopener noreferrer">RENT3 ↗</a></td>
+            <td>Localiza</td>
+            <td><span class="imp up">alta</span></td>
+            <td><span class="imp up">boa</span></td>
+            <td>Sensível a juros: rompimento contra a curva do DI perde força.</td>
+          </tr>
+          <tr>
+            <td><a href="https://br.tradingview.com/symbols/BMFBOVESPA-MGLU3/" target="_blank" rel="noopener noreferrer">MGLU3 ↗</a></td>
+            <td>Magazine Luiza</td>
+            <td><span class="imp up">alta</span></td>
+            <td><span class="imp up">muito alta</span></td>
+            <td>Mais amplitude, mais risco: reduza o tamanho da posição.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="opening-note">
+      <span class="opening-note-ico">🎯</span>
+      <p>
+        <b>A lista é um ponto de partida, não uma garantia.</b> Liquidez e amplitude mudam
+        com o dia, com a notícia e com o horário. Antes de qualquer entrada, confira o
+        volume do candle de rompimento e se o stop cabe no seu risco de 1% do capital.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== CHECKLIST E RISCO ===== -->
+  <section class="section" id="checklist">
+    <div class="section-head">
+      <div>
+        <h2 class="title">Antes de clicar, responda</h2>
+        <p class="sub-title">Se qualquer resposta for “não”, o trade não existe hoje.</p>
+      </div>
+      <div class="tools">
+        <span class="count-line" style="margin: 0"><b>8</b> perguntas</span>
+      </div>
+    </div>
+
+    <div class="or-check-grid">
+      <div class="or-check"><span class="box"></span><span>A vela anterior está marcada (máxima e mínima)?</span></div>
+      <div class="or-check"><span class="box"></span><span>O candle fechou fora do nível, não só fez pavio?</span></div>
+      <div class="or-check"><span class="box"></span><span>O volume do rompimento está acima da média?</span></div>
+      <div class="or-check"><span class="box"></span><span>O horário está na janela boa (09:15–10:30 ou 15:00–17:00)?</span></div>
+      <div class="or-check"><span class="box"></span><span>O contexto (índice, exterior, notícia) está a favor?</span></div>
+      <div class="or-check"><span class="box"></span><span>Meu stop está do outro lado do candle e cabe em 1% do capital?</span></div>
+      <div class="or-check"><span class="box"></span><span>O alvo dá pelo menos 1,5× o risco?</span></div>
+      <div class="or-check"><span class="box"></span><span>Já tomei 2 stops hoje?</span></div>
+    </div>
+
+    <div class="contract-strip">
+      <div><span>Risco por trade</span><b>1% do capital</b></div>
+      <div><span>Perda máxima no dia</span><b>5% do capital</b></div>
+      <div><span>Risco-retorno mínimo</span><b>1 : 1,5</b></div>
+    </div>
+
+    <div class="opening-note">
+      <span class="opening-note-ico">⚠️</span>
+      <p>
+        <b>O rompimento não perdoa stop no valor que você aceita perder.</b> O stop vai no
+        nível técnico — do outro lado do candle que rompeu. Depois de dois stops no dia,
+        encerre. Não existe revanche no mesmo pregão.
+      </p>
+    </div>
+
+    <div class="or-back">
+      <a class="btn btn-primary" href="index.html#estrategia">Voltar para a estratégia</a>
+      <a class="btn btn-ghost" href="index.html#acoes">Ver todas as ações da B3</a>
+      <a class="btn btn-ghost" href="apresentacao/Rompimento-Abertura-e-Maxima-do-Dia.pptx" download>⬇ Baixar apresentação (.pptx)</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>© 2026 TradeVault · Feito com HTML, CSS e JavaScript</span>
+    <span class="foot-note">Conteúdo educacional. Não é recomendação de investimento.</span>
+  </footer>
+
+  <script>
+    /* ===== menu: hambúrguer no mobile + dropdowns por clique ===== */
+    (function () {
+      const nav = document.getElementById("mainNav");
+      const toggle = document.getElementById("navToggle");
+      if (!nav || !toggle) return;
+
+      const mobile = window.matchMedia("(max-width: 760px)");
+      const dropdowns = [...nav.querySelectorAll(".nav-dropdown")];
+
+      function setMenu(open) {
+        nav.classList.toggle("open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+      }
+
+      function closeDropdown(d) {
+        d.classList.remove("open");
+        const btn = d.querySelector(".nav-dd-toggle");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      }
+
+      function closeDropdowns(except) {
+        dropdowns.forEach((d) => { if (d !== except) closeDropdown(d); });
+      }
+
+      toggle.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+
+      dropdowns.forEach((d) => {
+        const btn = d.querySelector(".nav-dd-toggle");
+        if (!btn) return;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const wasOpen = d.classList.contains("open");
+          closeDropdowns(d);
+          d.classList.toggle("open", !wasOpen);
+          btn.setAttribute("aria-expanded", String(!wasOpen));
+          if (wasOpen && !mobile.matches) btn.blur();
+        });
+        d.addEventListener("mouseenter", () => closeDropdowns(d));
+      });
+
+      nav.addEventListener("click", (e) => {
+        const link = e.target.closest("a[href]");
+        if (!link) return;
+        const dd = link.closest(".nav-dropdown");
+        if (dd) closeDropdown(dd);
+        if (mobile.matches) setMenu(false);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (nav.contains(e.target) || toggle.contains(e.target)) return;
+        closeDropdowns();
+        if (nav.classList.contains("open")) setMenu(false);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        closeDropdowns();
+        if (nav.classList.contains("open")) {
+          setMenu(false);
+          toggle.focus();
+        }
+      });
+
+      const onChange = () => { if (!mobile.matches) setMenu(false); };
+      if (mobile.addEventListener) mobile.addEventListener("change", onChange);
+      else if (mobile.addListener) mobile.addListener(onChange);
+    })();
+  </script>
+</body>
+</html>
