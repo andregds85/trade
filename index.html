@@ -34,7 +34,21 @@
       </button>
 
       <nav class="nav" id="mainNav" aria-label="Menu principal">
-        <a href="#operar" class="nav-link active">Operar</a>
+        <div class="nav-dropdown nav-dd-split">
+          <a href="#operar" class="nav-link active">Operar</a>
+          <button
+            class="nav-link nav-dd-toggle nav-dd-caret-btn"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-label="Abrir submenu Operar"
+          >
+            <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="https://elliot.com.br/trader-shield/" class="nav-dd-item" target="_blank" rel="noopener">Corretora Elliot ↗</a>
+          </div>
+        </div>
         <a href="#videos" class="nav-link">Vídeos</a>
         <div class="nav-dropdown nav-dd-split">
           <a href="#estrategia" class="nav-link">Estratégia</a>
