@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operar Forex — Ativos no gráfico diário | TradeVault</title>
+  <meta
+    name="description"
+    content="Todos os ativos de forex do MetaTrader um abaixo do outro, cada um com o gráfico TradingView já aberto no diário e em candlestick."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* =========================================================
+       OPERAR FOREX — lista de ativos com gráfico diário
+       ========================================================= */
+    .fx-hero {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 56px 26px 26px;
+    }
+    .fx-kicker {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+    .fx-title {
+      font-size: clamp(34px, 4.4vw, 52px);
+      line-height: 1.04;
+      letter-spacing: -1.4px;
+      font-weight: 800;
+      margin-top: 14px;
+    }
+    .fx-title em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--green), var(--blue) 70%, var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .fx-lead {
+      color: var(--muted);
+      font-size: 16.5px;
+      line-height: 1.65;
+      margin-top: 18px;
+      max-width: 720px;
+    }
+    .fx-lead strong { color: var(--txt); }
+
+    .fx-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .fx-badge-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .fx-badge-pill b { color: var(--gold); }
+
+    /* índice rápido de ativos */
+    .fx-jump {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 26px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .fx-jump a {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      transition: 0.16s;
+    }
+    .fx-jump a:hover {
+      color: #04120c;
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    /* lista: um ativo abaixo do outro */
+    .fx-list {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 26px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .fx-card {
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(600px 220px at 0% 0%, rgba(0, 229, 138, 0.08), transparent 65%),
+        linear-gradient(180deg, var(--card-2), var(--card));
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      overflow: hidden;
+      scroll-margin-top: 120px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .fx-card:hover {
+      border-color: rgba(0, 229, 138, 0.4);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+    .fx-card:target { border-color: rgba(0, 229, 138, 0.65); }
+
+    .fx-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 22px 24px 16px;
+    }
+    .fx-ticker {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+    }
+    .fx-id h2 {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 5px;
+      letter-spacing: -0.2px;
+    }
+    .fx-tag {
+      flex: 0 0 auto;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--green);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 229, 138, 0.35);
+      background: rgba(0, 229, 138, 0.1);
+      white-space: nowrap;
+    }
+
+    .fx-chart {
+      position: relative;
+      height: 420px;
+      margin: 0 24px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #06090f;
+      display: grid;
+      place-items: center;
+    }
+    .fx-chart .fx-load {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.6px;
+      color: #5f6b80;
+    }
+    .fx-chart .tradingview-widget-container,
+    .fx-chart .tradingview-widget-container__widget {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    .fx-chart iframe { display: block; }
+
+    .fx-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 24px 20px;
+    }
+    .fx-note {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #5f6b80;
+    }
+    .fx-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 229, 138, 0.35);
+      background: rgba(0, 229, 138, 0.08);
+      transition: 0.16s;
+    }
+    .fx-open:hover { color: #04120c; background: var(--green); }
+
+    @media (max-width: 760px) {
+      .fx-hero { padding: 36px 16px 18px; }
+      .fx-list { padding: 8px 16px 36px; }
+      .fx-head { padding: 18px 16px 14px; }
+      .fx-chart { margin: 0 16px; height: 320px; }
+      .fx-foot { padding: 12px 16px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fx-card { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== BARRA SUPERIOR ===== -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">▲</span>
+        <span class="brand-name">TRADE<em>VAULT</em></span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        type="button"
+        aria-label="Abrir menu"
+        aria-controls="mainNav"
+        aria-expanded="false"
+      >
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="nav" id="mainNav" aria-label="Menu principal">
+        <div class="nav-dropdown nav-dd-split">
+          <a href="index.html#operar" class="nav-link">Operar</a>
+          <button
+            class="nav-link nav-dd-toggle nav-dd-caret-btn"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-label="Abrir submenu Operar"
+          >
+            <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="operar-forex.html" class="nav-dd-item" aria-current="page">Forex</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+            Risco <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="https://elliot.com.br/trader-shield/" class="nav-dd-item" target="_blank" rel="noopener">Corretora Elliot ↗</a>
+            <a href="https://www.infomoney.com.br/patrocinados/clear-corretora/xp-lanca-o-copilot-trader-a-nova-ferramenta-que-ajuda-o-trader-a-evitar-dia-de-furia/" class="nav-dd-item" target="_blank" rel="noopener">Copilot trader ↗</a>
+          </div>
+        </div>
+        <a href="index.html#videos" class="nav-link">Vídeos</a>
+        <div class="nav-dropdown nav-dd-split">
+          <a href="index.html#estrategia" class="nav-link">Estratégia</a>
+          <button
+            class="nav-link nav-dd-toggle nav-dd-caret-btn"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-label="Abrir submenu Estratégia"
+          >
+            <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="index.html#estrategia" class="nav-dd-item">Rompimento</a>
+            <a href="operar-rompimento.html" class="nav-dd-item">Operar Rompimento</a>
+          </div>
+        </div>
+        <a href="index.html#indicadores" class="nav-link">Indicadores</a>
+        <a href="index.html#mesa" class="nav-link">Mesa</a>
+        <a href="index.html#acoes" class="nav-link">Ações</a>
+        <a href="index.html#win-wdo" class="nav-link">WIN/WDO</a>
+        <a href="index.html#cicada" class="nav-link">Cicada</a>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+            IA <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="https://cortextradings.com/home/" class="nav-dd-item" target="_blank" rel="noopener">Cortex ↗</a>
+            <a href="https://vortextradeia.com/" class="nav-dd-item" target="_blank" rel="noopener">Vortex ↗</a>
+            <a href="https://ejvds.xyz/" class="nav-dd-item" target="_blank" rel="noopener">StockInsight AI ↗</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+            Plataforma <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="tradingview.html" class="nav-dd-item" target="_blank" rel="noopener">TradingView ↗</a>
+            <a href="https://sociedadedogain.com.br/" class="nav-dd-item" target="_blank" rel="noopener">Sociedade ↗</a>
+            <a href="https://finviz.com/" class="nav-dd-item" target="_blank" rel="noopener">Finviz ↗</a>
+            <a href="index.html#profit" class="nav-dd-item">Profit</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+            Robô <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="https://smarttbot.com/" class="nav-dd-item" target="_blank" rel="noopener">SmarttBot ↗</a>
+            <a href="https://www.ontick.com.br/" class="nav-dd-item" target="_blank" rel="noopener">OnTick ↗</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span><b>EURUSD</b> Euro / Dólar</span>
+        <span><b>GBPUSD</b> Libra / Dólar</span>
+        <span><b>USDJPY</b> Dólar / Iene</span>
+        <span><b>USDCHF</b> Dólar / Franco</span>
+        <span><b>USDCAD</b> Dólar / Canadense</span>
+        <span><b>AUDUSD</b> Australiano / Dólar</span>
+        <span><b>NZDUSD</b> Neozelandês / Dólar</span>
+        <span><b>USDBRL</b> Dólar / Real</span>
+        <span><b>EURUSD</b> Euro / Dólar</span>
+        <span><b>GBPUSD</b> Libra / Dólar</span>
+        <span><b>USDJPY</b> Dólar / Iene</span>
+        <span><b>USDCHF</b> Dólar / Franco</span>
+        <span><b>USDCAD</b> Dólar / Canadense</span>
+        <span><b>AUDUSD</b> Australiano / Dólar</span>
+        <span><b>NZDUSD</b> Neozelandês / Dólar</span>
+        <span><b>USDBRL</b> Dólar / Real</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="fx-hero">
+    <p class="fx-kicker">Operar · Forex</p>
+    <h1 class="fx-title">Ativos <em>Forex</em><br />no gráfico diário</h1>
+    <p class="fx-lead">
+      Os <strong>43 pares de moedas</strong> encontrados no <strong>MetaTrader</strong> (conta
+      FBS-Demo), um abaixo do outro. Cada card abre o gráfico do
+      <strong>TradingView</strong> já no <strong>diário (1D)</strong> e em
+      <strong>candlestick</strong> — e traz o link para abrir o mesmo gráfico em nova aba.
+    </p>
+
+    <div class="fx-badges">
+      <span class="fx-badge-pill"><b>43</b> pares de moedas</span>
+      <span class="fx-badge-pill"><b>1D</b> timeframe diário</span>
+      <span class="fx-badge-pill"><b>Candlestick</b> candles</span>
+      <span class="fx-badge-pill"><b>TradingView</b> gráfico embutido</span>
+    </div>
+
+    <nav class="fx-jump" aria-label="Ir para o ativo">
+      <a href="#fx-audcad">AUDCAD</a>
+      <a href="#fx-audchf">AUDCHF</a>
+      <a href="#fx-audjpy">AUDJPY</a>
+      <a href="#fx-audnzd">AUDNZD</a>
+      <a href="#fx-audusd">AUDUSD</a>
+      <a href="#fx-cadchf">CADCHF</a>
+      <a href="#fx-cadjpy">CADJPY</a>
+      <a href="#fx-chfjpy">CHFJPY</a>
+      <a href="#fx-cnhjpy">CNHJPY</a>
+      <a href="#fx-euraud">EURAUD</a>
+      <a href="#fx-eurcad">EURCAD</a>
+      <a href="#fx-eurchf">EURCHF</a>
+      <a href="#fx-eurcnh">EURCNH</a>
+      <a href="#fx-eurgbp">EURGBP</a>
+      <a href="#fx-eurhkd">EURHKD</a>
+      <a href="#fx-eurjpy">EURJPY</a>
+      <a href="#fx-eurnzd">EURNZD</a>
+      <a href="#fx-eurtry">EURTRY</a>
+      <a href="#fx-eurusd">EURUSD</a>
+      <a href="#fx-gbpaud">GBPAUD</a>
+      <a href="#fx-gbpcad">GBPCAD</a>
+      <a href="#fx-gbpchf">GBPCHF</a>
+      <a href="#fx-gbpjpy">GBPJPY</a>
+      <a href="#fx-gbpnzd">GBPNZD</a>
+      <a href="#fx-gbpusd">GBPUSD</a>
+      <a href="#fx-jpyusd">JPYUSD</a>
+      <a href="#fx-nzdcad">NZDCAD</a>
+      <a href="#fx-nzdchf">NZDCHF</a>
+      <a href="#fx-nzdjpy">NZDJPY</a>
+      <a href="#fx-nzdusd">NZDUSD</a>
+      <a href="#fx-usdaud">USDAUD</a>
+      <a href="#fx-usdbrl">USDBRL</a>
+      <a href="#fx-usdcad">USDCAD</a>
+      <a href="#fx-usdchf">USDCHF</a>
+      <a href="#fx-usdcnh">USDCNH</a>
+      <a href="#fx-usdeur">USDEUR</a>
+      <a href="#fx-usdgbp">USDGBP</a>
+      <a href="#fx-usdhkd">USDHKD</a>
+      <a href="#fx-usdjpy">USDJPY</a>
+      <a href="#fx-usdmxn">USDMXN</a>
+      <a href="#fx-usdsgd">USDSGD</a>
+      <a href="#fx-usdtry">USDTRY</a>
+      <a href="#fx-usdzar">USDZAR</a>
+    </nav>
+  </section>
+
+  <!-- ===== LISTA DE ATIVOS ===== -->
+  <main class="fx-list" id="lista">
+
+    <article class="fx-card" id="fx-audcad">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">AUDCAD</span><h2>Dólar australiano / Dólar canadense</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:AUDCAD" aria-label="Gráfico diário de AUDCAD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AAUDCAD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-audchf">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">AUDCHF</span><h2>Dólar australiano / Franco suíço</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:AUDCHF" aria-label="Gráfico diário de AUDCHF no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AAUDCHF&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-audjpy">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">AUDJPY</span><h2>Dólar australiano / Iene japonês</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:AUDJPY" aria-label="Gráfico diário de AUDJPY no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AAUDJPY&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-audnzd">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">AUDNZD</span><h2>Dólar australiano / Dólar neozelandês</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:AUDNZD" aria-label="Gráfico diário de AUDNZD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AAUDNZD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-audusd">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">AUDUSD</span><h2>Dólar australiano / Dólar americano</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:AUDUSD" aria-label="Gráfico diário de AUDUSD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AAUDUSD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-cadchf">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">CADCHF</span><h2>Dólar canadense / Franco suíço</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:CADCHF" aria-label="Gráfico diário de CADCHF no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3ACADCHF&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-cadjpy">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">CADJPY</span><h2>Dólar canadense / Iene japonês</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:CADJPY" aria-label="Gráfico diário de CADJPY no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3ACADJPY&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-chfjpy">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">CHFJPY</span><h2>Franco suíço / Iene japonês</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:CHFJPY" aria-label="Gráfico diário de CHFJPY no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3ACHFJPY&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-cnhjpy">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">CNHJPY</span><h2>Yuan offshore (CNH) / Iene japonês</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:CNHJPY" aria-label="Gráfico diário de CNHJPY no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3ACNHJPY&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-euraud">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">EURAUD</span><h2>Euro / Dólar australiano</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:EURAUD" aria-label="Gráfico diário de EURAUD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AEURAUD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-eurcad">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">EURCAD</span><h2>Euro / Dólar canadense</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:EURCAD" aria-label="Gráfico diário de EURCAD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AEURCAD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-eurchf">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">EURCHF</span><h2>Euro / Franco suíço</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:EURCHF" aria-label="Gráfico diário de EURCHF no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AEURCHF&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-eurcnh">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">EURCNH</span><h2>Euro / Yuan offshore (CNH)</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:EURCNH" aria-label="Gráfico diário de EURCNH no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AEURCNH&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-eurgbp">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">EURGBP</span><h2>Euro / Libra esterlina</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:EURGBP" aria-label="Gráfico diário de EURGBP no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AEURGBP&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-eurhkd">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">EURHKD</span><h2>Euro / Dólar de Hong Kong</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:EURHKD" aria-label="Gráfico diário de EURHKD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AEURHKD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-eurjpy">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">EURJPY</span><h2>Euro / Iene japonês</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:EURJPY" aria-label="Gráfico diário de EURJPY no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AEURJPY&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-eurnzd">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">EURNZD</span><h2>Euro / Dólar neozelandês</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:EURNZD" aria-label="Gráfico diário de EURNZD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AEURNZD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-eurtry">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">EURTRY</span><h2>Euro / Lira turca</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:EURTRY" aria-label="Gráfico diário de EURTRY no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AEURTRY&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-eurusd">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">EURUSD</span><h2>Euro / Dólar americano</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:EURUSD" aria-label="Gráfico diário de EURUSD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AEURUSD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-gbpaud">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">GBPAUD</span><h2>Libra esterlina / Dólar australiano</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:GBPAUD" aria-label="Gráfico diário de GBPAUD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AGBPAUD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-gbpcad">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">GBPCAD</span><h2>Libra esterlina / Dólar canadense</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:GBPCAD" aria-label="Gráfico diário de GBPCAD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AGBPCAD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-gbpchf">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">GBPCHF</span><h2>Libra esterlina / Franco suíço</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:GBPCHF" aria-label="Gráfico diário de GBPCHF no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AGBPCHF&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-gbpjpy">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">GBPJPY</span><h2>Libra esterlina / Iene japonês</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:GBPJPY" aria-label="Gráfico diário de GBPJPY no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AGBPJPY&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-gbpnzd">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">GBPNZD</span><h2>Libra esterlina / Dólar neozelandês</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:GBPNZD" aria-label="Gráfico diário de GBPNZD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AGBPNZD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-gbpusd">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">GBPUSD</span><h2>Libra esterlina / Dólar americano</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:GBPUSD" aria-label="Gráfico diário de GBPUSD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AGBPUSD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-jpyusd">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">JPYUSD</span><h2>Iene japonês / Dólar americano</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:JPYUSD" aria-label="Gráfico diário de JPYUSD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AJPYUSD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-nzdcad">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">NZDCAD</span><h2>Dólar neozelandês / Dólar canadense</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:NZDCAD" aria-label="Gráfico diário de NZDCAD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3ANZDCAD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-nzdchf">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">NZDCHF</span><h2>Dólar neozelandês / Franco suíço</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:NZDCHF" aria-label="Gráfico diário de NZDCHF no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3ANZDCHF&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-nzdjpy">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">NZDJPY</span><h2>Dólar neozelandês / Iene japonês</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:NZDJPY" aria-label="Gráfico diário de NZDJPY no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3ANZDJPY&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-nzdusd">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">NZDUSD</span><h2>Dólar neozelandês / Dólar americano</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:NZDUSD" aria-label="Gráfico diário de NZDUSD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3ANZDUSD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-usdaud">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">USDAUD</span><h2>Dólar americano / Dólar australiano</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:USDAUD" aria-label="Gráfico diário de USDAUD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AUSDAUD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-usdbrl">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">USDBRL</span><h2>Dólar americano / Real brasileiro</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:USDBRL" aria-label="Gráfico diário de USDBRL no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AUSDBRL&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-usdcad">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">USDCAD</span><h2>Dólar americano / Dólar canadense</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:USDCAD" aria-label="Gráfico diário de USDCAD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AUSDCAD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-usdchf">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">USDCHF</span><h2>Dólar americano / Franco suíço</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:USDCHF" aria-label="Gráfico diário de USDCHF no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AUSDCHF&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-usdcnh">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">USDCNH</span><h2>Dólar americano / Yuan offshore (CNH)</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:USDCNH" aria-label="Gráfico diário de USDCNH no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AUSDCNH&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-usdeur">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">USDEUR</span><h2>Dólar americano / Euro</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:USDEUR" aria-label="Gráfico diário de USDEUR no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AUSDEUR&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-usdgbp">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">USDGBP</span><h2>Dólar americano / Libra esterlina</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:USDGBP" aria-label="Gráfico diário de USDGBP no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AUSDGBP&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-usdhkd">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">USDHKD</span><h2>Dólar americano / Dólar de Hong Kong</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:USDHKD" aria-label="Gráfico diário de USDHKD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AUSDHKD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-usdjpy">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">USDJPY</span><h2>Dólar americano / Iene japonês</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:USDJPY" aria-label="Gráfico diário de USDJPY no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AUSDJPY&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-usdmxn">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">USDMXN</span><h2>Dólar americano / Peso mexicano</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:USDMXN" aria-label="Gráfico diário de USDMXN no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AUSDMXN&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-usdsgd">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">USDSGD</span><h2>Dólar americano / Dólar de Singapura</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:USDSGD" aria-label="Gráfico diário de USDSGD no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AUSDSGD&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-usdtry">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">USDTRY</span><h2>Dólar americano / Lira turca</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:USDTRY" aria-label="Gráfico diário de USDTRY no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AUSDTRY&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+    <article class="fx-card" id="fx-usdzar">
+      <div class="fx-head">
+        <div class="fx-id"><span class="fx-ticker">USDZAR</span><h2>Dólar americano / Rand sul-africano</h2></div>
+        <span class="fx-tag">Forex · Diário</span>
+      </div>
+      <div class="fx-chart" data-tv-symbol="FX_IDC:USDZAR" aria-label="Gráfico diário de USDZAR no TradingView"><span class="fx-load">Carregando gráfico diário…</span></div>
+      <div class="fx-foot">
+        <span class="fx-note">Candlestick · diário (1D)</span>
+        <a class="fx-open" href="https://www.tradingview.com/chart/?symbol=FX_IDC%3AUSDZAR&amp;interval=D" target="_blank" rel="noopener noreferrer">Abrir no TradingView ↗</a>
+      </div>
+    </article>
+
+  </main>
+
+  <footer class="footer">
+    <span>© 2026 TradeVault · Feito com HTML, CSS e JavaScript</span>
+    <span class="foot-note">Conteúdo educacional. Não é recomendação de investimento.</span>
+  </footer>
+
+  <script>
+    /* ===== menu: hambúrguer no mobile + dropdowns por clique ===== */
+    (function () {
+      const nav = document.getElementById("mainNav");
+      const toggle = document.getElementById("navToggle");
+      if (!nav || !toggle) return;
+
+      const mobile = window.matchMedia("(max-width: 760px)");
+      const dropdowns = [...nav.querySelectorAll(".nav-dropdown")];
+
+      function setMenu(open) {
+        nav.classList.toggle("open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+      }
+
+      function closeDropdown(d) {
+        d.classList.remove("open");
+        const btn = d.querySelector(".nav-dd-toggle");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      }
+
+      function closeDropdowns(except) {
+        dropdowns.forEach((d) => { if (d !== except) closeDropdown(d); });
+      }
+
+      toggle.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+
+      dropdowns.forEach((d) => {
+        const btn = d.querySelector(".nav-dd-toggle");
+        if (!btn) return;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const wasOpen = d.classList.contains("open");
+          closeDropdowns(d);
+          d.classList.toggle("open", !wasOpen);
+          btn.setAttribute("aria-expanded", String(!wasOpen));
+          if (wasOpen && !mobile.matches) btn.blur();
+        });
+        d.addEventListener("mouseenter", () => closeDropdowns(d));
+      });
+
+      nav.addEventListener("click", (e) => {
+        const link = e.target.closest("a[href]");
+        if (!link) return;
+        const dd = link.closest(".nav-dropdown");
+        if (dd) closeDropdown(dd);
+        if (mobile.matches) setMenu(false);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (nav.contains(e.target) || toggle.contains(e.target)) return;
+        closeDropdowns();
+        if (nav.classList.contains("open")) setMenu(false);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        closeDropdowns();
+        if (nav.classList.contains("open")) {
+          setMenu(false);
+          toggle.focus();
+        }
+      });
+
+      const onChange = () => { if (!mobile.matches) setMenu(false); };
+      if (mobile.addEventListener) mobile.addEventListener("change", onChange);
+      else if (mobile.addListener) mobile.addListener(onChange);
+    })();
+
+    /* ===== FOREX: gráficos TradingView no diário (candlestick), carregados ao rolar ===== */
+    (function () {
+      const boxes = [...document.querySelectorAll(".fx-chart[data-tv-symbol]")];
+      if (!boxes.length) return;
+
+      function mount(box) {
+        if (box.dataset.loaded) return;
+        box.dataset.loaded = "1";
+        box.textContent = "";
+        box.classList.add("tradingview-widget-container");
+
+        const inner = document.createElement("div");
+        inner.className = "tradingview-widget-container__widget";
+        box.appendChild(inner);
+
+        const script = document.createElement("script");
+        script.type = "text/javascript";
+        script.async = true;
+        script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+        script.textContent = JSON.stringify({
+          autosize: true,
+          symbol: box.dataset.tvSymbol,
+          interval: "D",
+          timezone: "America/Sao_Paulo",
+          theme: "dark",
+          style: "1",
+          locale: "br",
+          backgroundColor: "rgba(6, 9, 15, 1)",
+          gridColor: "rgba(255, 255, 255, 0.06)",
+          hide_top_toolbar: false,
+          hide_legend: false,
+          allow_symbol_change: false,
+          save_image: false,
+          calendar: false,
+          withdateranges: true,
+          support_host: "https://www.tradingview.com",
+        });
+        box.appendChild(script);
+      }
+
+      if (!("IntersectionObserver" in window)) {
+        boxes.forEach(mount);
+        return;
+      }
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            mount(entry.target);
+            io.unobserve(entry.target);
+          });
+        },
+        { rootMargin: "600px 0px" }
+      );
+      boxes.forEach((b) => io.observe(b));
+    })();
+  </script>
+</body>
+</html>

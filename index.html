@@ -34,7 +34,21 @@
       </button>
 
       <nav class="nav" id="mainNav" aria-label="Menu principal">
-        <a href="#operar" class="nav-link active">Operar</a>
+        <div class="nav-dropdown nav-dd-split">
+          <a href="#operar" class="nav-link active">Operar</a>
+          <button
+            class="nav-link nav-dd-toggle nav-dd-caret-btn"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-label="Abrir submenu Operar"
+          >
+            <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="operar-forex.html" class="nav-dd-item">Forex</a>
+          </div>
+        </div>
         <div class="nav-dropdown">
           <button class="nav-link nav-dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
             Risco <span class="nav-dd-caret">▾</span>
